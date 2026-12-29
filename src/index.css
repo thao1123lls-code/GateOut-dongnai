@@ -1,0 +1,6 @@
+@import "tailwindcss";
+body{background:#F8FAFC;color:#0B1F3A;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px}
+.btn{border-radius:10px;padding:8px 14px;font-weight:600;background:#0B1F3A;color:#fff;cursor:pointer}
+.chip{border:1px solid #cbd5e1;border-radius:99px;padding:6px 12px;cursor:pointer}
+.on{background:#10B981;border-color:#10B981;color:#052e1f;font-weight:600}

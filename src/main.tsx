@@ -1,0 +1,10 @@
+import {createRoot} from 'react-dom/client';
+import {BrowserRouter,Routes,Route} from 'react-router-dom';
+import {AppProvider} from './context/AppContext';
+import {Shell} from './components/ui';
+import Home from './pages/Home';
+import Explore from './pages/Explore';
+import Market from './pages/Market';
+import Merchant from './pages/Merchant';
+import './index.css';
+createRoot(document.getElementById('root')!).render(<BrowserRouter><AppProvider><Shell><Routes><Route path="/" element={<Home/>}/><Route path="/explore" element={<Explore/>}/><Route path="/market" element={<Market/>}/><Route path="/merchant" element={<Merchant/>}/></Routes></Shell></AppProvider></BrowserRouter>);

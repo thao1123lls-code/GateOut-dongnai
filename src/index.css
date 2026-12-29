@@ -15,7 +15,7 @@ button.card:hover{transform:perspective(700px) rotateX(6deg) translateY(-4px);bo
 :focus-visible{outline:2px solid #f3d690;outline-offset:2px}
 body{overflow-x:clip}
 .hero{position:relative;width:100vw;margin:-16px 0 0 calc(50% - 50vw);min-height:max(620px,92svh);display:flex;align-items:center;
- background:linear-gradient(90deg,#0c0a07 8%,#0c0a07d9 36%,#0c0a0726 70%),linear-gradient(0deg,#0c0a07,#0c0a0700 28%),url(/hero.jpg) center/cover,url(/hero.svg) 70% bottom/cover}
+ background:linear-gradient(90deg,#0c0a07 8%,#0c0a07cc 32%,#0c0a0700 62%),linear-gradient(0deg,#0c0a07,#0c0a0700 24%),url(/hero.svg) right center/cover}
 .hero-text{width:100%;padding:96px 24px 56px}
 .kicker{color:#e8c272;font-size:.75rem;font-weight:600;letter-spacing:.28em;text-transform:uppercase;margin-bottom:14px}
 .hero h1{font-size:clamp(2.3rem,5.4vw,4.4rem);line-height:1.15;font-weight:700;max-width:18ch;text-wrap:balance}
@@ -27,5 +27,5 @@ body{overflow-x:clip}
 .stats b{display:block;font:700 2rem var(--serif);color:#e8c272}
 .stats small{color:#a89d86}
 @media(min-width:800px){.hero-text{padding-inline:48px}}
-@media(max-width:799px){.hero{background:linear-gradient(0deg,#0c0a07 30%,#0c0a0799 65%,#0c0a0700),url(/hero.jpg) center/cover,url(/hero.svg) 68% top/auto 75% no-repeat #0c0a07;align-items:flex-end;min-height:760px}}
+@media(max-width:799px){.hero{background:linear-gradient(0deg,#0c0a07 40%,#0c0a0700 75%),url(/hero-plane.svg) center 70px/100% auto no-repeat,linear-gradient(160deg,#1d5578,#4a8bab);align-items:flex-end;min-height:760px}}
 .leaflet-container{filter:sepia(.35) brightness(.8)}

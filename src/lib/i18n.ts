@@ -23,3 +23,13 @@ s0:['Chờ đóng gói','To pack','포장 대기'],s1:['Đã đưa vào Locker',
 reset:['Reset dữ liệu','Reset data','초기화'],wallet:['Ví AeroGreen','AeroGreen wallet','AeroGreen 지갑'],redeem:['Đổi voucher cà phê sân bay (100 điểm)','Redeem airport coffee voucher (100 pts)','공항 커피 바우처 교환 (100점)'],close:['Đóng','Close','닫기']
 } satisfies Record<string,L>;
 export type Key=keyof typeof T;
+export const AUTH_T:Record<string,L>={
+ login:['Đăng nhập Hộ dân/Quản trị','Merchant/Admin login','판매자/관리자 로그인'],
+ email:['Email','Email','이메일'],password:['Mật khẩu','Password','비밀번호'],
+ signin:['Đăng nhập','Sign in','로그인'],signup:['Đăng ký tài khoản mới','Create account','계정 만들기'],
+ noAccess:['Tài khoản của bạn chưa có quyền Hộ dân/Quản trị. Liên hệ quản trị viên để được cấp quyền.','Your account has no merchant/admin role yet. Ask an admin to grant access.','아직 판매자/관리자 권한이 없습니다. 관리자에게 권한을 요청하세요.'],
+ signout:['Đăng xuất','Sign out','로그아웃'],
+ roleNote:['Tài khoản đầu tiên đăng ký trên hệ thống sẽ tự động là Quản trị viên (admin).','The very first account to sign up becomes Admin automatically.','처음 가입하는 계정은 자동으로 관리자가 됩니다.'],
+ firstOrSignin:['Chưa có tài khoản? Đăng ký bên dưới.','No account yet? Sign up below.','계정이 없나요? 아래에서 가입하세요.'],
+ you:['Đang đăng nhập','Signed in as','로그인 계정'],role:['Vai trò','Role','역할']
+};

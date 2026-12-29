@@ -137,7 +137,21 @@ alter publication supabase_realtime add table public.orders;
 
 > Chính sách RLS hiện cho phép đọc/ghi công khai, phù hợp tinh thần demo "không cần đăng nhập". Trước khi đưa ra ngoài phạm vi demo, nên bổ sung Supabase Auth hoặc ràng buộc RLS chặt hơn.
 
-## 9. Deploy
+## 9. Phân quyền người dùng (Supabase Auth)
+
+Hệ thống có 3 vai trò (`public.app_role`): `passenger` (khách, mặc định), `merchant` (hộ dân/HTX), `admin` (quản trị).
+
+- **`/market`**: vẫn đặt hàng được **không cần đăng nhập** — đúng tinh thần demo "không yêu cầu đăng nhập phức tạp".
+- **`/merchant`**: giờ **bắt buộc đăng nhập**. RLS trên bảng `orders` chỉ cho phép `select`/`update` với tài khoản có vai trò `merchant` hoặc `admin`; `insert` (đặt hàng từ `/market`) vẫn công khai.
+- **Bootstrap tài khoản đầu tiên**: tài khoản **đầu tiên đăng ký** trên project Supabase sẽ tự động được gán vai trò `admin` (trigger `handle_new_user`). Các tài khoản đăng ký sau đó mặc định là `passenger`.
+- **Cấp quyền merchant cho hộ dân/HTX**: admin chạy SQL (SQL Editor trên Supabase Dashboard):
+  ```sql
+  update public.profiles set role = 'merchant' where email = 'hop-tac-xa@example.com';
+  ```
+
+Để tạo tài khoản quản trị đầu tiên: mở `/merchant`, chọn "Đăng ký tài khoản mới", nhập email + mật khẩu bất kỳ.
+
+## 10. Deploy
 
 **Vercel**
 ```bash
@@ -155,6 +169,6 @@ File `public/_redirects` đã cấu hình sẵn cho SPA routing.
 
 Nhớ thêm các biến môi trường `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (và `VITE_GEMINI_API_KEY` nếu dùng) vào phần Environment Variables của nền tảng deploy.
 
-## 10. Giấy phép
+## 11. Giấy phép
 
 Mã nguồn phục vụ mục đích demo/thuyết trình. Vui lòng liên hệ nhóm phát triển trước khi sử dụng cho mục đích thương mại.

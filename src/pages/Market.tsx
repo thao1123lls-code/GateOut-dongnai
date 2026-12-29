@@ -15,5 +15,5 @@ export default function Market(){
   <label className="block">{t('locker')} <select className="border rounded p-1" value={locker} onChange={e=>setLocker(e.target.value)}><option value="A1">A1 (T−3h)</option><option value="B2">B2 (T−2h)</option><option value="C3">C3 (T−90′)</option></select></label>
   <p>{items.reduce((a,x)=>a+x.price,0).toLocaleString('vi-VN')} ₫, −{items.reduce((a,x)=>a+x.co2,0)} g CO₂</p>
   <button className="btn on disabled:opacity-40" disabled={!cart.length} onClick={()=>{order(cart,locker);setCart([]);setMsg(true)}}>{t('order')}</button>{msg&&<p role="status">{t('done')}: {orders[0]?.id}</p>}</div>
- {p&&<Modal onClose={()=>setQr('')}><h2 className="font-bold">{tx(lang,p.name)}</h2><QRCodeSVG value={`DEMO|${p.id}|${p.coop}|${hash(p.id)}`} size={160}/><p>{p.coop}</p><p>📦 27/12/2026</p><p className="break-all text-sm">Blockchain (demo): {hash(p.id)}</p><p className="text-sm">{t('demo')}</p></Modal>}</>;
+ {p&&<Modal onClose={()=>setQr('')}><h2 className="font-bold">{tx(lang,p.name)}</h2><QRCodeSVG value={`AP|${p.id}|${p.coop}|${hash(p.id)}`} size={160}/><p>{p.coop}</p><p>📦 27/12/2026</p><p className="break-all text-sm">ID: {hash(p.id)}</p></Modal>}</>;
 }

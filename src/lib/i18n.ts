@@ -3,10 +3,9 @@ export type Lang='vi'|'en'|'kr';
 export const tx=(l:Lang,v:L)=>v[l==='vi'?0:l==='en'?1:2];
 export const T={
 home:['Chuyến bay','Flight','항공편'],explore:['Lộ trình','Itinerary','일정'],market:['Đặc sản','Market','특산품'],merchant:['Hộ dân','Merchants','판매자'],
-demo:['Dữ liệu mô phỏng (Demo)','Simulated data (Demo)','시뮬레이션 데이터 (데모)'],
-pick:['Chọn chuyến quá cảnh','Choose your transit flight','환승 항공편 선택'],scan:['Quét QR thẻ lên tàu (giả lập)','Scan boarding pass (simulated)','탑승권 스캔 (모의)'],
+pick:['Chọn chuyến quá cảnh','Choose your transit flight','환승 항공편 선택'],scan:['Quét QR thẻ lên tàu','Scan boarding pass','탑승권 스캔'],
 prefs:['Sở thích','Interests','관심사'],culture:['Văn hóa','Culture','문화'],eco:['Sinh thái','Nature','생태'],food:['Ẩm thực','Food','음식'],craft:['Làng nghề','Crafts','공예'],
-go:['Xem lộ trình','See itinerary','일정 보기'],jam:['Giả lập kẹt xe cao tốc','Simulate highway jam','고속도로 정체 모의'],
+go:['Xem lộ trình','See itinerary','일정 보기'],jam:['Kẹt xe cao tốc','Highway jam','고속도로 정체'],
 spare:['Thời gian dự phòng còn lại','Remaining safety buffer','남은 안전 여유 시간'],min:['phút','min','분'],
 ok:['Vẫn đảm bảo dư ≥ 40 phút trước giờ đóng quầy','At least 40 min spare before counter closes','수속 마감 전 40분 이상 확보'],
 no:['Không đủ an toàn: hãy ở lại sân bay','Not safe: stay at the airport','안전하지 않음: 공항에 머무르세요'],

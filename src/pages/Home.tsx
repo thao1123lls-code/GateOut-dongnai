@@ -1,14 +1,23 @@
 import {useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {useApp} from '../context/AppContext';
+import Hero3D from '../components/Hero3D';
 import {FLIGHTS,type Tag} from '../data/mockData';
+const HERO={vi:['Quá cảnh trọn vẹn','giữa miền xanh','Khám phá Đồng Nai trong giờ chờ bay, vẫn kịp chuyến của bạn.','Chọn chuyến bay','chuyến bay','đặc sản OCOP','sở thích'],
+ en:['Make your layover','a green escape','Explore Dong Nai between flights and still make yours.','Choose a flight','flights','OCOP products','interests'],
+ kr:['환승 시간을','초록 여행으로','비행 대기 시간에 동나이를 둘러보고 제시간에 탑승하세요.','항공편 선택','항공편','OCOP 특산품','관심사']};
 export default function Home(){
+ const {lang}=useApp();
  const {t,set,flight,prefs}=useApp(),go=useNavigate(),[scan,setScan]=useState(false);
  const doScan=()=>{setScan(true);setTimeout(()=>{set(()=>({flight:1}));setScan(false)},1800)};
- return <><h1 className="text-3xl font-extrabold">{t('pick')}</h1>
+ const x=HERO[lang];
+ return <><section className="hero"><div className="hero-text"><h1>{x[0]}<span>{x[1]}</span></h1><p className="mt-4 max-w-sm text-slate-600">{x[2]}</p>
+  <button className="btn on mt-5" onClick={()=>document.getElementById('flights')?.scrollIntoView({behavior:'smooth'})}>{x[3]}</button>
+  <div className="stats">{[[FLIGHTS.length,x[4]],[6,x[5]],[4,x[6]]].map(([n,l])=><div key={l}><b>{n}</b><small>{l}</small></div>)}</div></div><Hero3D/></section>
+ <h2 id="flights" className="text-2xl font-bold pt-4">{t('pick')}</h2>
  <div className="grid sm:grid-cols-3 gap-3">{FLIGHTS.map((f,i)=><button key={f.code} className={`card text-left ${flight===i?'!border-emerald-500 !border-4':''}`} onClick={()=>set(()=>({flight:i}))}><b className="text-2xl">{f.code}</b><p>{f.minutes/60}h transit</p></button>)}</div>
  <button className="btn" onClick={doScan}>{t('scan')}</button>
- {scan&&<div className="relative h-40 w-64 overflow-hidden rounded-xl bg-[#0B1F3A] border-4 border-emerald-400"><div className="absolute inset-x-0 h-1 bg-emerald-400 animate-bounce top-1/2"/></div>}
+ {scan&&<div className="relative h-40 w-64 overflow-hidden rounded-xl bg-black border-4 border-emerald-400"><div className="absolute inset-x-0 h-1 bg-emerald-400 animate-bounce top-1/2"/></div>}
  <h2 className="font-bold">{t('prefs')}</h2><div className="flex flex-wrap gap-2">{(['culture','eco','food','craft'] as Tag[]).map(k=><button key={k} className={`chip ${prefs.includes(k)?'on':''}`} onClick={()=>set(p=>({prefs:p.prefs.includes(k)?p.prefs.filter(x=>x!==k):[...p.prefs,k]}))}>{t(k)}</button>)}</div>
  <button className="btn on text-lg" onClick={()=>go('/explore')}>{t('go')}</button></>;
 }

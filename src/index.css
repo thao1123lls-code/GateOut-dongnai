@@ -44,6 +44,7 @@ input:not([type=radio]):not([type=checkbox]){border-color:#FFC1FF!important}
 .header-lang{padding-right:22px!important}
 :focus-visible{outline:2px solid #FF92D7;outline-offset:2px}
 body{overflow-x:clip}
+.nav-safe{padding-bottom:calc(.5rem + env(safe-area-inset-bottom));}
 .hero{position:relative;width:100vw;margin:-16px 0 0 calc(50% - 50vw);min-height:max(620px,92svh);display:flex;align-items:center;
  background:linear-gradient(90deg,#fff 0%,#ffffffed 34%,#ffc1ff99 68%,#ff92d7 100%),url(/hero.svg) right center/cover}
 .hero-text{width:100%;padding:96px 24px 56px}

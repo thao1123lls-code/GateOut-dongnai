@@ -1,5 +1,5 @@
 import {supabase} from './supabaseClient';
-export type Role='passenger'|'merchant'|'admin'|null;
+export type Role='PASSENGER'|'MERCHANT'|'ADMIN'|null;
 export interface Profile{id:string;email:string;role:Role}
 export async function getProfile():Promise<Profile|null>{
  if(!supabase)return null;

@@ -7,5 +7,22 @@ import Explore from './pages/Explore';
 import Market from './pages/Market';
 import Merchant from './pages/Merchant';
 import Trace from './pages/Trace';
+import Admin from './pages/Admin';
+import {ProtectedRoute} from './lib/rbac';
 import './index.css';
-createRoot(document.getElementById('root')!).render(<BrowserRouter><AppProvider><Shell><Routes><Route path="/" element={<Home/>}/><Route path="/explore" element={<Explore/>}/><Route path="/market" element={<Market/>}/><Route path="/merchant" element={<Merchant/>}/><Route path="/trace/:id" element={<Trace/>}/></Routes></Shell></AppProvider></BrowserRouter>);
+createRoot(document.getElementById('root')!).render(
+ <BrowserRouter>
+  <AppProvider>
+   <Shell>
+    <Routes>
+     <Route path="/" element={<ProtectedRoute allowedRoles={['passenger','admin']}><Home/></ProtectedRoute>}/>
+     <Route path="/explore" element={<ProtectedRoute allowedRoles={['passenger','admin']}><Explore/></ProtectedRoute>}/>
+     <Route path="/market" element={<ProtectedRoute allowedRoles={['passenger','admin']}><Market/></ProtectedRoute>}/>
+     <Route path="/trace/:id" element={<ProtectedRoute allowedRoles={['passenger','admin']}><Trace/></ProtectedRoute>}/>
+     <Route path="/merchant" element={<ProtectedRoute allowedRoles={['merchant']}><Merchant/></ProtectedRoute>}/>
+     <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><Admin/></ProtectedRoute>}/>
+    </Routes>
+   </Shell>
+  </AppProvider>
+ </BrowserRouter>
+);

@@ -3,6 +3,7 @@ export type Lang='vi'|'en'|'kr';
 export const tx=(l:Lang,v:L)=>v[l==='vi'?0:l==='en'?1:2];
 export const T={
 home:['Chuyến bay','Flight','항공편'],explore:['Lộ trình','Itinerary','일정'],market:['Đặc sản','Market','특산품'],merchant:['Hộ dân','Merchants','판매자'],
+admin:['Quản trị','Admin','관리'],
 pick:['Chọn chuyến quá cảnh','Choose your transit flight','환승 항공편 선택'],scan:['Quét QR thẻ lên tàu','Scan boarding pass','탑승권 스캔'],
 prefs:['Sở thích','Interests','관심사'],culture:['Văn hóa','Culture','문화'],eco:['Sinh thái','Nature','생태'],food:['Ẩm thực','Food','음식'],craft:['Làng nghề','Crafts','공예'],
 go:['Xem lộ trình','See itinerary','일정 보기'],jam:['Kẹt xe cao tốc','Highway jam','고속도로 정체'],

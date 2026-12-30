@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {useApp} from '../context/AppContext';
 // Dữ liệu mô phỏng: cầu nối song ngữ dùng SpeechRecognition/speechSynthesis của trình duyệt,
 // có fallback câu thoại mẫu khi không có micro hoặc môi trường quá ồn (hội trường demo).
@@ -26,6 +26,13 @@ export function VoiceBridgeModal({onClose}:{onClose:()=>void}){
  const foreignBcp=fIdx===2?'ko-KR':'en-US';
  const [log,setLog]=useState<{side:Side;text:string}[]>([]);
  const supported=typeof window!=='undefined'&&(('webkitSpeechRecognition' in window)||('SpeechRecognition' in window));
+ const recognitionRef=useRef<any>(null);
+ const stopVoice=()=>{
+  try{recognitionRef.current?.stop()}catch{/* Ignore a stopped recognizer. */}
+  recognitionRef.current=null;
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+ };
+ useEffect(()=>()=>stopVoice(),[]);
 
  const sayPhrase=(side:Side,i:number)=>{
   const text=PHRASES[i][side==='vi'?0:fIdx];
@@ -36,6 +43,7 @@ export function VoiceBridgeModal({onClose}:{onClose:()=>void}){
   if(!supported)return;
   const SR:any=(window as any).webkitSpeechRecognition||(window as any).SpeechRecognition;
   const r=new SR();r.lang=side==='vi'?'vi-VN':foreignBcp;r.interimResults=false;
+  recognitionRef.current=r;
   r.onresult=(e:any)=>{
    const heard=e.results[0][0].transcript as string;
    const col=side==='vi'?0:fIdx;
@@ -44,7 +52,9 @@ export function VoiceBridgeModal({onClose}:{onClose:()=>void}){
    setLog(l=>[...l,{side,text:heard}]);
    sayPhrase(side==='vi'?'foreign':'vi',best);
   };
-  try{r.start();}catch{/* ignore */}
+ r.onend=()=>{if(recognitionRef.current===r)recognitionRef.current=null};
+ r.onerror=()=>{if(recognitionRef.current===r)recognitionRef.current=null};
+  try{r.start();}catch{recognitionRef.current=null}
  };
 
  const Panel=({side,rotate}:{side:Side;rotate?:boolean})=>(
@@ -63,7 +73,7 @@ export function VoiceBridgeModal({onClose}:{onClose:()=>void}){
     {log.map((l,i)=><p key={i} className={l.side==='vi'?'text-amber-700':'text-sky-700'}><b>{l.side==='vi'?'VI':fIdx===2?'KR':'EN'}:</b> {l.text}</p>)}
    </div>
    <Panel side="vi"/>
-   <button className="btn !rounded-none" onClick={onClose}>{t('close')}</button>
+   <button className="btn !rounded-none" onClick={()=>{stopVoice();onClose()}}>{t('close')}</button>
   </div>
  </div>;
 }

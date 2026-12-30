@@ -26,10 +26,10 @@ const Footer=()=>{
  </footer>;
 };
 export function Shell({children}:{children:ReactNode}){
- const {t,lang,set,reset,points,order}=useApp(),go=useNavigate(),home=useLocation().pathname==='/';
+ const {t,lang,set,points,order}=useApp(),go=useNavigate(),home=useLocation().pathname==='/';
  const [wallet,setWallet]=useState(false),[bar,setBar]=useState(false);
  const nav=[['/','home',Plane],['/explore','explore',Map],['/market','market',ShoppingBag],['/merchant','merchant',Store]] as const;
- const demo=[['1. 6h',()=>{set(()=>({flight:1,jam:0,prefs:['culture','food','craft']}));go('/explore')}],['2. '+t('jam'),()=>{set(()=>({jam:1}));go('/explore')}],['3. OCOP',()=>{order(['mut','dieu'],'A1');go('/market')}],['4. Merchant',()=>{window.open('/merchant','_blank')}],[t('reset'),reset]] as const;
+ const demo=[['1. 6h',()=>{set(()=>({flight:1,jam:0,prefs:['culture','food','craft']}));go('/explore')}],['2. '+t('jam'),()=>{set(()=>({jam:1}));go('/explore')}],['3. OCOP',()=>{order(['mut','dieu'],'A1');go('/market')}],['4. Merchant',()=>{window.open('/merchant','_blank')}]] as const;
  return <div className="min-h-screen flex flex-col">
   <header className={`text-[#5A234F] flex flex-wrap items-center gap-2 sm:gap-3 p-3 md:px-12 ${home?'absolute inset-x-0 top-0 z-[2000] md:py-5':'sticky top-0 z-[2000] bg-white/95 backdrop-blur border-b border-[#FFC1FF]'}`}><Logo/>
    <nav className={`fixed bottom-0 inset-x-0 z-[1000] flex justify-around bg-white border-t border-[#FFC1FF] md:border-0 p-2 md:static md:gap-2 ${home?'md:bg-transparent':''}`}>{nav.map(([to,k,I])=><NavLink key={to} to={to} className={({isActive})=>`flex flex-col md:flex-row items-center gap-1 px-3 py-2 rounded-lg text-xs md:text-sm transition ${isActive?'text-[#B52E8C] font-bold bg-[#FFC1FF]/70':'text-[#5A234F]'}`}><I size={18}/>{t(k)}</NavLink>)}</nav>

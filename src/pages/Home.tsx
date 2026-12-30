@@ -1,0 +1,22 @@
+import {useState} from 'react';
+import {useNavigate} from 'react-router-dom';
+import {useApp} from '../context/AppContext';
+import {FLIGHTS,type Tag} from '../data/mockData';
+const HERO={vi:['Quá cảnh trọn vẹn','giữa miền xanh','Khám phá Đồng Nai trong giờ chờ bay, vẫn kịp chuyến của bạn.','Chọn chuyến bay','chuyến bay','đặc sản OCOP','sở thích','Trạm dừng xanh sân bay Long Thành'],
+ en:['Make your layover','a green escape','Explore Dong Nai between flights and still make yours.','Choose a flight','flights','OCOP products','interests','Long Thanh airport green layover'],
+ kr:['환승 시간을','초록 여행으로','비행 대기 시간에 동나이를 둘러보고 제시간에 탑승하세요.','항공편 선택','항공편','OCOP 특산품','관심사','롱탄 공항 친환경 환승']};
+export default function Home(){
+ const {lang}=useApp();
+ const {t,set,flight,prefs}=useApp(),go=useNavigate(),[scan,setScan]=useState(false);
+ const doScan=()=>{setScan(true);setTimeout(()=>{set(()=>({flight:1}));setScan(false)},1800)};
+ const x=HERO[lang];
+ return <><section className="hero"><div className="hero-text"><p className="kicker">{x[7]}</p><h1>{x[0]}<span>{x[1]}</span></h1><p className="lead">{x[2]}</p>
+  <button className="btn on mt-6" onClick={()=>document.getElementById('flights')?.scrollIntoView({behavior:'smooth'})}>{x[3]}</button>
+  <div className="stats">{[[FLIGHTS.length,x[4]],[6,x[5]],[4,x[6]]].map(([n,l])=><div key={l}><b>{n}</b><small>{l}</small></div>)}</div></div></section>
+ <div className="section-head pt-6"><div><p className="section-kicker">AeroPulse</p><h2 id="flights" className="page-title">{t('pick')}</h2></div><p className="page-lead">Chọn chuyến bay để bản đồ nhớ điểm xuất phát và tự theo lộ trình.</p></div>
+ <div className="grid sm:grid-cols-3 gap-3">{FLIGHTS.map((f,i)=><button key={f.code} className={`card text-left ${flight===i?'!border-emerald-500 !border-4':''}`} onClick={()=>set(()=>({flight:i}))}><b className="text-2xl">{f.code}</b><p>{f.minutes/60}h transit</p><p className="text-xs text-slate-500">{t('origin')}: {f.originName[lang==='vi'?0:lang==='en'?1:2]} (UTC{f.originTz>=0?'+':''}{f.originTz}) · {f.flyHours} {t('flyHours')}</p></button>)}</div>
+ <button className="btn" onClick={doScan}>{t('scan')}</button>
+ {scan&&<div className="relative h-40 w-64 overflow-hidden rounded-lg bg-black border-4 border-emerald-400"><div className="absolute inset-x-0 h-1 bg-emerald-400 animate-bounce top-1/2"/></div>}
+ <div className="section-head"><div><p className="section-kicker">Cá nhân hóa</p><h2 className="page-title">{t('prefs')}</h2></div></div><div className="flex flex-wrap gap-2">{(['culture','eco','food','craft'] as Tag[]).map(k=><button key={k} className={`chip ${prefs.includes(k)?'on':''}`} onClick={()=>set(p=>({prefs:p.prefs.includes(k)?p.prefs.filter(x=>x!==k):[...p.prefs,k]}))}>{t(k)}</button>)}</div>
+ <button className="btn on text-lg" onClick={()=>go('/explore')}>{t('go')}</button></>;
+}

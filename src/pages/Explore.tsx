@@ -15,7 +15,8 @@ export default function Explore(){
  useEffect(()=>{let live=true;suggest(lang,r.stops).then(x=>{if(live)setTip(x)});return()=>{live=false}},[lang,ids]);
  let clock=RULES.immigration,at=0;
  const color=r.spare>=60?'bg-emerald-500':r.safe?'bg-amber-400':'bg-red-500';
- return <><button aria-pressed={!!jam} className={`btn w-full text-lg ${jam?'!bg-red-600':''}`} onClick={()=>set(p=>({jam:p.jam?0:1}))}>{t('jam')}: {jam?`ON (+${r.road-r.travel} ${t('min')})`:'OFF'}</button>
+ return <><div className="section-head"><div><p className="section-kicker">Lộ trình thông minh</p><h1 className="page-title">Hành trình quá cảnh Đồng Nai</h1></div><p className="page-lead">Theo dõi bay, xe và từng điểm dừng trên bản đồ vệ tinh.</p></div>
+ <button aria-pressed={!!jam} className={`btn w-full text-lg ${jam?'!bg-red-600':''}`} onClick={()=>set(p=>({jam:p.jam?0:1}))}>{t('jam')}: {jam?`ON (+${r.road-r.travel} ${t('min')})`:'OFF'}</button>
  {!!jam&&<div role="alert" className="card !bg-red-50 !border-red-500">⚠️ α = {alpha}{r.replanReason.map(x=><p key={x.stop.id}>{t('cut')} <s>{tx(lang,x.stop.name)}</s>: {t('why')} {x.needed} {t('min')}, {t('cap')} {x.limit}</p>)}</div>}
  <div className="card"><b>{t('spare')}: {r.spare} {t('min')}</b><div className="h-4 bg-slate-200 rounded-full my-2"><div className={`h-4 rounded-full transition-all duration-700 ${color}`} style={{width:`${Math.max(0,Math.min(100,r.spare/1.8))}%`}}/></div><p>{t(r.safe?'ok':'no')}</p><p className="text-sm text-slate-600">{t('visa')}</p></div>
  <div className="card !border-sky-400"><b className="text-sky-700">🧬 {t('chrono')}: {tx(lang,CHRONO_LABEL[chrono.mode])}</b><p className="text-sm mt-1">{tx(lang,CHRONO_EXPLAIN[chrono.mode])}</p><p className="text-xs text-slate-500 mt-1">Biological hour ≈ {chrono.bioHour.toFixed(1)}h · Local hour ≈ {chrono.localHour.toFixed(1)}h (Dữ liệu mô phỏng)</p></div>

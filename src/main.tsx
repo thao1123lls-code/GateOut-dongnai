@@ -6,5 +6,6 @@ import Home from './pages/Home';
 import Explore from './pages/Explore';
 import Market from './pages/Market';
 import Merchant from './pages/Merchant';
+import Trace from './pages/Trace';
 import './index.css';
-createRoot(document.getElementById('root')!).render(<BrowserRouter><AppProvider><Shell><Routes><Route path="/" element={<Home/>}/><Route path="/explore" element={<Explore/>}/><Route path="/market" element={<Market/>}/><Route path="/merchant" element={<Merchant/>}/></Routes></Shell></AppProvider></BrowserRouter>);
+createRoot(document.getElementById('root')!).render(<BrowserRouter><AppProvider><Shell><Routes><Route path="/" element={<Home/>}/><Route path="/explore" element={<Explore/>}/><Route path="/market" element={<Market/>}/><Route path="/merchant" element={<Merchant/>}/><Route path="/trace/:id" element={<Trace/>}/></Routes></Shell></AppProvider></BrowserRouter>);

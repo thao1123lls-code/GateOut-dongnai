@@ -40,6 +40,12 @@ export const AUTH_T:Record<string,L>={
  noAccess:['Tài khoản của bạn chưa có quyền Hộ dân/Quản trị. Liên hệ quản trị viên để được cấp quyền.','Your account has no merchant/admin role yet. Ask an admin to grant access.','아직 판매자/관리자 권한이 없습니다. 관리자에게 권한을 요청하세요.'],
  signout:['Đăng xuất','Sign out','로그아웃'],
  roleNote:['Tài khoản đầu tiên đăng ký trên hệ thống sẽ tự động là Quản trị viên (admin).','The very first account to sign up becomes Admin automatically.','처음 가입하는 계정은 자동으로 관리자가 됩니다.'],
+ merchantLoginHint:['Đăng nhập tài khoản Hộ dân/Quản trị','Sign in with your merchant/admin account','판매자/관리자 계정으로 로그인'],
+ createAccountHint:['Tạo tài khoản Hộ dân/Quản trị','Create a merchant/admin account','판매자/관리자 계정 만들기'],
+ badPassword:['Sai mật khẩu','Wrong password','잘못된 비밀번호'],triesLeft:['lần thử còn lại','tries left','회 남음'],tryLater:['Thử lại sau hoặc đặt lại mật khẩu','Try again later or reset your password','나중에 다시 시도하거나 비밀번호를 재설정하세요'],
+ caps:['Caps Lock đang bật','Caps Lock is on','Caps Lock 켜짐'],showPassword:['Hiện mật khẩu','Show password','비밀번호 표시'],hidePassword:['Ẩn mật khẩu','Hide password','비밀번호 숨기기'],
+ forgot:['Quên mật khẩu?','Forgot password?','비밀번호를 잊으셨나요?'],forgotHint:['Liên hệ quản trị viên để đặt lại mật khẩu.','Contact an admin to reset your password.','비밀번호 재설정을 위해 관리자에게 문의하세요.'],
+ welcomeIn:['Chào mừng trở lại','Welcome back','다시 오신 것을 환영합니다'],accountCreated:['Tài khoản đã tạo','Account created','계정이 생성되었습니다'],useAnother:['Dùng tài khoản khác','Use another account','다른 계정 사용'],
  firstOrSignin:['Chưa có tài khoản? Đăng ký bên dưới.','No account yet? Sign up below.','계정이 없나요? 아래에서 가입하세요.'],
  you:['Đang đăng nhập','Signed in as','로그인 계정'],role:['Vai trò','Role','역할']
 };

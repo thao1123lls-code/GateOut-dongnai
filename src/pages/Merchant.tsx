@@ -9,29 +9,10 @@ import {signIn,signUp,signOut} from '../services/auth';
 import {simulate} from '../lib/spilloverModel';
 import {VoiceBridgeModal} from '../components/VoiceBridgeModal';
 import type {Order} from '../context/AppContext';
+import {MerchantLogin} from '../components/MerchantLogin';
 
-function LoginGate({reason}:{reason:'signedOut'|'noRole'}){
- const {lang,t,profile}=useApp();
- const at=(k:keyof typeof AUTH_T)=>tx(lang,AUTH_T[k]);
- const [email,setEmail]=useState(''),[pw,setPw]=useState(''),[mode,setMode]=useState<'in'|'up'>('in'),[err,setErr]=useState('');
- const submit=async()=>{
-  setErr('');
-  const {error}=mode==='in'?await signIn(email,pw):await signUp(email,pw);
-  if(error)setErr(error.message);
- };
- if(!hasSupabase)return <div className="card">⚠️ Chưa cấu hình Supabase (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).</div>;
- return <div className="card max-w-sm mx-auto space-y-3">
-  <h2 className="font-bold text-lg">{at('login')}</h2>
-  {reason==='noRole'&&<p className="text-sm text-amber-700">{at('you')}: {profile?.email} ({t('role' as any)??'Vai trò'}: {profile?.role}). {at('noAccess')}</p>}
-  <input className="border rounded p-2 w-full" placeholder={at('email')} value={email} onChange={e=>setEmail(e.target.value)}/>
-  <input className="border rounded p-2 w-full" type="password" placeholder={at('password')} value={pw} onChange={e=>setPw(e.target.value)}/>
-  {err&&<p className="text-red-600 text-sm">{err}</p>}
-  <div className="flex gap-2">
-   <button className="btn" onClick={submit}>{mode==='in'?at('signin'):at('signup')}</button>
-   <button className="chip" onClick={()=>setMode(mode==='in'?'up':'in')}>{mode==='in'?at('firstOrSignin'):at('signin')}</button>
-  </div>
-  <p className="text-xs text-slate-500">{at('roleNote')}</p>
- </div>;
+function LoginGate({reason,onSuccess,onDone}:{reason:'signedOut'|'noRole';onSuccess:()=>void;onDone:()=>void}){
+ return <div className="max-w-sm mx-auto"><MerchantLogin reason={reason} onSuccess={onSuccess} onDone={onDone}/></div>;
 }
 
 function SpilloverPanel(){
@@ -55,7 +36,9 @@ export default function Merchant(){
  const [orders,setOrders]=useState<Order[]>([]);
  const [toast,setToast]=useState(false),seen=useRef<string|undefined>(undefined);
  const [tab,setTab]=useState<'orders'|'spillover'>('orders'),[voice,setVoice]=useState(false);
+ const [loginSuccess,setLoginSuccess]=useState(false),profileRef=useRef(profile);
  const authorized=profile&&(profile.role==='merchant'||profile.role==='admin');
+ useEffect(()=>{profileRef.current=profile},[profile]);
 
  useEffect(()=>{
   if(!authorized||!supabase)return;
@@ -68,8 +51,9 @@ export default function Merchant(){
 
  useEffect(()=>{const id=orders[0]?.id;if(id===seen.current)return;seen.current=id;if(!id)return;setToast(true);const h=setTimeout(()=>setToast(false),4000);return()=>clearTimeout(h)},[orders[0]?.id]);
 
- if(!profile)return <LoginGate reason="signedOut"/>;
- if(!authorized)return <><LoginGate reason="noRole"/><button className="btn mt-3" onClick={()=>signOut()}>Đăng xuất</button></>;
+ const gate=(reason:'signedOut'|'noRole')=><LoginGate reason={reason} onSuccess={()=>setLoginSuccess(true)} onDone={()=>{if(profileRef.current)setLoginSuccess(false)}}/>;
+ if(!profile||loginSuccess)return gate(!profile?'signedOut':profile.role==='merchant'||profile.role==='admin'?'signedOut':'noRole');
+ if(!authorized)return <>{gate('noRole')}<button className="btn mt-3" onClick={()=>signOut()}>Đăng xuất</button></>;
 
  const setStatus=async(id:string,status:0|1|2)=>{await supabase!.from('orders').update({status}).eq('id',id);};
  const sold=orders.flatMap(o=>o.items.map(i=>PRODUCTS.find(x=>x.id===i)!));

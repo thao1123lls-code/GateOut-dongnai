@@ -169,6 +169,15 @@ File `public/_redirects` đã cấu hình sẵn cho SPA routing.
 
 Nhớ thêm các biến môi trường `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (và `VITE_GEMINI_API_KEY` nếu dùng) vào phần Environment Variables của nền tảng deploy.
 
-## 11. Giấy phép
+## 11. Bốn tính năng đột phá (nâng cấp 2026-12-30)
+
+Toàn bộ 4 tính năng dưới đây chạy 100% client-side, không cần backend trả phí, và gắn nhãn rõ "Dữ liệu mô phỏng" ở mọi số liệu minh hoạ.
+
+1. **Circadian Jet-Lag Matcher** (`src/lib/circadianEngine.ts`) — mỗi chuyến bay mẫu có điểm khởi hành + múi giờ (London UTC+0, Seoul UTC+9, Sydney UTC+11) và số giờ bay. Hệ thống tính "giờ đồng hồ sinh học" (bio hour) tại thời điểm hạ cánh để xếp vào 1 trong 3 trạng thái: `Gentle Recovery`, `Light Reset`, `High Energy`. `routingEngine.ts` dùng trạng thái này để cộng/trừ điểm ưu tiên cho từng điểm dừng theo mức năng lượng (`energy: 1–3`) của điểm đó. Thẻ giải thích khoa học hiển thị trên `/explore`.
+2. **AI Customs & Carry-on Guard** (`src/lib/customsRules.ts`) — trên `/market`, chọn quốc gia điểm đến tiếp theo (Úc, Nhật, EU, Mỹ, Hàn Quốc); mỗi sản phẩm được gắn huy hiệu xanh/vàng/đỏ theo 2 tiêu chí: chất lỏng <100ml và quy định kiểm dịch/hải quan cơ bản (mô phỏng, không phải tư vấn pháp lý chính thức). Nút "Xuất thẻ khai báo (Customs Card)" mở modal song ngữ kèm mã QR.
+3. **Split-Screen Voice Bridge** (`src/components/VoiceBridgeModal.tsx`) — nút "Giao tiếp song ngữ với Hộ dân" ở điểm dừng Lộc An – Bình Sơn trên `/explore` và trên `/merchant`. Giao diện chia đôi màn hình (nửa trên xoay 180° cho khách quốc tế đối diện). Dùng `SpeechRecognition`/`speechSynthesis` của trình duyệt; tự động hiện nút câu thoại mẫu (phrasebook VI/EN/KR) khi trình duyệt không hỗ trợ micro hoặc môi trường quá ồn.
+4. **Aerotropolis Spillover Simulator** (`src/lib/spilloverModel.ts`, tab "Mô phỏng lan tỏa kinh tế" trong `/merchant`) — hai thanh trượt *tỷ lệ giữ chân khách quá cảnh (1–10%)* và *chi tiêu trung bình/khách ($35–120)* cập nhật thời gian thực: doanh thu giữ lại, số hộ dân/nghệ nhân hưởng lợi, kg CO₂ cắt giảm, và biểu đồ phân bổ theo 4 cụm cộng đồng (Lộc An–Bình Sơn, Tân Triều, Biên Hòa, Trị An) bằng `recharts`. Công thức ước tính hiển thị dưới biểu đồ.
+
+## 12. Giấy phép
 
 Mã nguồn phục vụ mục đích demo/thuyết trình. Vui lòng liên hệ nhóm phát triển trước khi sử dụng cho mục đích thương mại.

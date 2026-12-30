@@ -19,7 +19,18 @@ cart:['Giỏ hàng','Cart','장바구니'],add:['Thêm','Add','담기'],trace:['
 orders:['Tổng đơn hôm nay','Orders today','오늘 주문'],revenue:['Doanh thu ước tính','Estimated revenue','예상 매출'],riders:['Lượt khách xe điện','EV riders','전기차 이용객'],saved:['kg CO₂ tiết kiệm','kg CO₂ saved','CO₂ 절감 kg'],
 newOrder:['Có đơn hàng mới!','New order!','새 주문!'],byCoop:['Doanh thu theo cộng đồng','Revenue by community','공동체별 매출'],hours:['Khách theo khung giờ','Visitors by hour','시간대별 방문객'],
 s0:['Chờ đóng gói','To pack','포장 대기'],s1:['Đã đưa vào Locker','In locker','보관함 입고'],s2:['Khách đã nhận','Collected','수령 완료'],
-reset:['Reset dữ liệu','Reset data','초기화'],wallet:['Ví AeroGreen','AeroGreen wallet','AeroGreen 지갑'],redeem:['Đổi voucher cà phê sân bay (100 điểm)','Redeem airport coffee voucher (100 pts)','공항 커피 바우처 교환 (100점)'],close:['Đóng','Close','닫기']
+reset:['Reset dữ liệu','Reset data','초기화'],wallet:['Ví AeroGreen','AeroGreen wallet','AeroGreen 지갑'],redeem:['Đổi voucher cà phê sân bay (100 điểm)','Redeem airport coffee voucher (100 pts)','공항 커피 바우처 교환 (100점)'],close:['Đóng','Close','닫기'],
+origin:['Khởi hành','Departure','출발지'],flyHours:['giờ bay','flight hours','비행시간'],chrono:['Trạng thái đồng hồ sinh học','Circadian status','신체 리듬 상태'],
+country:['Quốc gia điểm đến tiếp theo','Next destination country','다음 목적지 국가'],customsCard:['Xuất thẻ khai báo (Customs Card)','Export declaration card (Customs Card)','성분 신고 카드 발급 (Customs Card)'],
+customsNote:['Hướng dẫn tổng quát mang tính minh hoạ, không thay thế quy định hải quan/kiểm dịch chính thức của nước đến.','General illustrative guidance — does not replace the destination country\u2019s official customs/biosecurity rules.','일반적인 예시 안내이며 목적지 국가의 공식 세관·검역 규정을 대체하지 않습니다.'],
+voiceBtn:['Giao tiếp song ngữ với Hộ dân','Bilingual chat with locals','주민과 양방향 대화'],voiceTitle:['Cầu nối song ngữ','Voice Bridge','음성 통역 브리지'],
+micOff:['Trình duyệt không hỗ trợ micro — hãy bấm câu mẫu bên dưới.','Microphone not supported — tap a sample phrase below.','마이크를 지원하지 않습니다 — 아래 예문을 탭하세요.'],
+visitorSide:['Khách quốc tế','International visitor','외국인 방문객'],localSide:['Hộ dân địa phương','Local resident','현지 주민'],listen:['🎙️ Nói','🎙️ Speak','🎙️ 말하기'],
+tabOrders:['Đơn hàng','Orders','주문'],tabSpillover:['Mô phỏng lan tỏa kinh tế','Spillover simulator','경제 파급 시뮬레이터'],
+retention:['Tỷ lệ giữ chân khách quá cảnh','Transit retention rate','환승객 유치 비율'],spend:['Chi tiêu trung bình/khách (USD)','Avg. spend per customer (USD)','고객당 평균 지출 (USD)'],
+customers:['Khách tham gia trải nghiệm/ngày','Customers engaged per day','일일 참여 고객 수'],households:['Hộ dân/nghệ nhân hưởng lợi','Households/artisans benefiting','수혜 가구·장인 수'],
+spilloverByCluster:['Phân bổ doanh thu theo cụm cộng đồng','Revenue allocation by community cluster','공동체 클러스터별 매출 분배'],
+spilloverFormula:['Công thức ước tính: Doanh thu = Khách quá cảnh (mô phỏng 5.000/ngày) × Tỷ lệ giữ chân × Chi tiêu TB; Hộ dân hưởng lợi ≈ Doanh thu ÷ 45 USD; CO₂ tiết kiệm = Khách × 150g/khách.','Estimated formula: Revenue = simulated 5,000 daily transit passengers × retention rate × avg. spend; Households benefiting ≈ revenue ÷ US$45; CO₂ saved = customers × 150 g each.','추정 공식: 매출 = 시뮬레이션 일일 환승객 5,000명 × 유치 비율 × 평균 지출; 수혜 가구 ≈ 매출 ÷ 45달러; CO₂ 절감량 = 고객 수 × 150g.']
 } satisfies Record<string,L>;
 export type Key=keyof typeof T;
 export const AUTH_T:Record<string,L>={

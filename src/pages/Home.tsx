@@ -14,7 +14,7 @@ export default function Home(){
   <button className="btn on mt-6" onClick={()=>document.getElementById('flights')?.scrollIntoView({behavior:'smooth'})}>{x[3]}</button>
   <div className="stats">{[[FLIGHTS.length,x[4]],[6,x[5]],[4,x[6]]].map(([n,l])=><div key={l}><b>{n}</b><small>{l}</small></div>)}</div></div></section>
  <h2 id="flights" className="text-2xl font-bold pt-4">{t('pick')}</h2>
- <div className="grid sm:grid-cols-3 gap-3">{FLIGHTS.map((f,i)=><button key={f.code} className={`card text-left ${flight===i?'!border-emerald-500 !border-4':''}`} onClick={()=>set(()=>({flight:i}))}><b className="text-2xl">{f.code}</b><p>{f.minutes/60}h transit</p></button>)}</div>
+ <div className="grid sm:grid-cols-3 gap-3">{FLIGHTS.map((f,i)=><button key={f.code} className={`card text-left ${flight===i?'!border-emerald-500 !border-4':''}`} onClick={()=>set(()=>({flight:i}))}><b className="text-2xl">{f.code}</b><p>{f.minutes/60}h transit</p><p className="text-xs text-slate-500">{t('origin')}: {f.originName[lang==='vi'?0:lang==='en'?1:2]} (UTC{f.originTz>=0?'+':''}{f.originTz}) · {f.flyHours} {t('flyHours')}</p></button>)}</div>
  <button className="btn" onClick={doScan}>{t('scan')}</button>
  {scan&&<div className="relative h-40 w-64 overflow-hidden rounded-xl bg-black border-4 border-emerald-400"><div className="absolute inset-x-0 h-1 bg-emerald-400 animate-bounce top-1/2"/></div>}
  <h2 className="font-bold">{t('prefs')}</h2><div className="flex flex-wrap gap-2">{(['culture','eco','food','craft'] as Tag[]).map(k=><button key={k} className={`chip ${prefs.includes(k)?'on':''}`} onClick={()=>set(p=>({prefs:p.prefs.includes(k)?p.prefs.filter(x=>x!==k):[...p.prefs,k]}))}>{t(k)}</button>)}</div>

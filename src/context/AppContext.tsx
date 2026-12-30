@@ -2,6 +2,7 @@ import {createContext,useContext,useEffect,useState,type ReactNode} from 'react'
 import {T,tx,type Key,type Lang} from '../lib/i18n';
 import {FLIGHTS,PRODUCTS,type Tag} from '../data/mockData';
 import {plan} from '../lib/routingEngine';
+import {assess} from '../lib/circadianEngine';
 import {supabase,hasSupabase} from '../services/supabaseClient';
 import {getProfile,type Profile} from '../services/auth';
 export interface Order{id:string;items:string[];total:number;co2:number;locker:string;status:0|1|2;hour:number}
@@ -51,8 +52,10 @@ function useStore(){
 
  const points=Math.max(0,myOrders.reduce((a,o)=>a+Math.round(o.co2/10),0)-p.spent);
  const alpha=p.jam?1.55:1.0;
- return {...p,set:setPrefs,orders:myOrders,order,points,alpha,hasSupabase,profile,
-  route:plan(FLIGHTS[p.flight].minutes,p.prefs,alpha),reset,t:(k:Key)=>tx(p.lang,T[k])};
+ const f=FLIGHTS[p.flight];
+ const chrono=assess(f.originTz,f.flyHours);
+ return {...p,set:setPrefs,orders:myOrders,order,points,alpha,hasSupabase,profile,chrono,
+  route:plan(f.minutes,p.prefs,alpha,chrono.mode),reset,t:(k:Key)=>tx(p.lang,T[k])};
 }
 const Ctx=createContext<ReturnType<typeof useStore>|null>(null);
 export const AppProvider=({children}:{children:ReactNode})=><Ctx.Provider value={useStore()}>{children}</Ctx.Provider>;

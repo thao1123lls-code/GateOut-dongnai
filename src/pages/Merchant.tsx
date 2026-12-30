@@ -27,7 +27,6 @@ function SpilloverPanel(){
  </div>
  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{kpi.map(([k,v])=><div key={k} className="card"><p className="text-sm">{k}</p><b className="text-xl">{v}</b></div>)}</div>
  <div className="card h-72"><b>{t('spilloverByCluster')}</b><ResponsiveContainer height="90%"><BarChart data={r.byCluster.map(c=>({name:tx(lang,c.name),v:c.value}))}><XAxis dataKey="name" fontSize={11}/><YAxis width={55} fontSize={11}/><Tooltip formatter={(v:number)=>'$'+v.toLocaleString('en-US')}/><Bar dataKey="v" fill="#E3B968"/></BarChart></ResponsiveContainer></div>
- <p className="text-xs text-slate-500">Dữ liệu mô phỏng: 5.000 khách quá cảnh/ngày · $45 doanh thu/tạo một đầu việc hộ dân · 150g CO₂/khách trên xe điện.</p>
  <p className="text-xs text-slate-500">{t('spilloverFormula')}</p>
  </>;
 }

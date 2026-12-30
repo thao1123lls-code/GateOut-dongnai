@@ -22,18 +22,6 @@ export function assess(originTz:number,flyHours:number,now:Date=new Date()):Chro
  const mode:ChronoMode = (bioHour<6||bioHour>=23) ? 'gentle' : ((bioHour>=6&&bioHour<9)||(bioHour>=19&&bioHour<23)) ? 'light' : 'high';
  return {mode,bioHour,localHour};
 }
-
-// Ước tính đồng hồ sinh học tại hạ cánh từ giờ khởi hành UTC.
-// Dữ liệu mô phỏng: departureUtcHour là giờ UTC [0,24).
-export function assessLanding(originTz:number,flyHours:number,departureUtcHour:number):Chrono{
- const normalizedDeparture=((departureUtcHour%24)+24)%24;
- const ICT=7;
- const arrivalUTC=normalizedDeparture+flyHours;
- const localHour=((arrivalUTC+ICT)%24+24)%24;
- const bioHour=((arrivalUTC+originTz)%24+24)%24;
- const mode:ChronoMode=(bioHour<6||bioHour>=23)?'gentle':((bioHour>=6&&bioHour<9)||(bioHour>=19&&bioHour<23))?'light':'high';
- return {mode,bioHour,localHour};
-}
 // Điểm thưởng/phạt cho điểm dừng theo mức năng lượng (energy) phù hợp trạng thái sinh học hiện tại.
 export function energyBonus(mode:ChronoMode,energy:Energy):number{
  if(mode==='gentle')return energy===1?8:energy===2?1:-6;

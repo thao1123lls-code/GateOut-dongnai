@@ -15,7 +15,7 @@ export const STOPS:Stop[]=[
 {id:'buoi',name:['Làng bưởi Tân Triều','Tan Trieu pomelo village','떤찌에우 포멜로 마을'],tags:['food','eco'],travel:60,visit:60,priority:5,km:50,pos:[11.01,106.8],energy:2},
 {id:'trian',name:['Sinh thái ven hồ Trị An','Tri An lakeside nature','찌안 호수 생태 체험'],tags:['eco'],travel:75,visit:60,priority:2,km:70,pos:[11.11,107.03],energy:1}];
 export type ProductCategory='liquid'|'food-dry'|'food-processed'|'craft';
-export interface Product{id:string;name:L;price:number;coop:string;badge:L;co2:number;image:string;category:ProductCategory;volumeMl?:number;sharp?:boolean}
+export interface Product{id:string;name:L;price:number;coop:string;badge:L;co2:number;image:string;category:ProductCategory;volumeMl?:number}
 export const PRODUCTS:Product[]=(()=>{
 const carry:L=['Đạt chuẩn xách tay','Cabin friendly','기내 반입 가능'],vac:L=['Hút chân không','Vacuum packed','진공 포장'],ml:L=['Dung tích < 100ml','Under 100 ml','100ml 미만'];
 const p=(id:string,name:L,price:number,coop:string,badge:L,co2:number,image:string,category:ProductCategory,volumeMl?:number):Product=>({id,name,price,coop,badge,co2,image,category,volumeMl});

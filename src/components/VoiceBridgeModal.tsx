@@ -56,6 +56,7 @@ export function VoiceBridgeModal({onClose}:{onClose:()=>void}){
  );
  return <div className="fixed inset-0 z-[3000] bg-black/80 flex items-center justify-center p-3" role="dialog" aria-label={t('voiceTitle')}>
   <div className="bg-white rounded-2xl w-full max-w-md flex flex-col h-[560px] overflow-hidden">
+   <div className="px-3 py-1 bg-slate-100 text-[11px] text-slate-500 text-center">Dữ liệu mô phỏng · Dịch mẫu cục bộ</div>
    <Panel side="foreign" rotate/>
    <div className="h-28 overflow-y-auto border-y px-3 py-1 text-xs space-y-1 bg-slate-50">
     {log.length===0&&<p className="text-slate-400">{t('voiceTitle')}</p>}

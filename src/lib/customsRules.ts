@@ -13,10 +13,22 @@ const STRICT_BIOSECURITY:Country[]=['AU','JP'];
 export type Badge='green'|'yellow'|'red';
 export interface CheckResult{badge:Badge;reasons:L[]}
 
-export function checkProduct(p:Pick<Product,'category'|'volumeMl'>,country:Country):CheckResult{
+export interface CarryOnProduct{
+ category:ProductCategory;
+ volumeMl?:number;
+ sharp?:boolean;
+ name?:L;
+}
+
+export function checkProduct(p:CarryOnProduct,country:Country):CheckResult{
  const reasons:L[]=[];
  let badge:Badge='green';
  const bump=(b:Badge)=>{const order:Badge[]=['green','yellow','red'];if(order.indexOf(b)>order.indexOf(badge))badge=b;};
+
+ if(p.sharp){
+  bump('red');
+  reasons.push(['Vật sắc nhọn — không được mang trong hành lý xách tay; cần kiểm tra quy định đóng gói và kiện cước riêng.','Sharp item — not allowed in carry-on baggage; check the rules for checked baggage and packaging.','날카로운 물품은 기내 반입이 금지되며 위탁 수하물 및 포장 규정을 확인해야 합니다.']);
+ }
 
  if(p.category==='liquid'){
   if((p.volumeMl??0)>100){

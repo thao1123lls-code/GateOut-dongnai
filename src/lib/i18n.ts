@@ -28,7 +28,7 @@ downloadCustomsCard:['Tải thẻ khai báo','Download declaration card','신고
 customsNote:['Hướng dẫn tổng quát mang tính minh hoạ, không thay thế quy định hải quan/kiểm dịch chính thức của nước đến.','General illustrative guidance — does not replace the destination country\u2019s official customs/biosecurity rules.','일반적인 예시 안내이며 목적지 국가의 공식 세관·검역 규정을 대체하지 않습니다.'],
 voiceBtn:['Giao tiếp song ngữ với Hộ dân','Bilingual chat with locals','주민과 양방향 대화'],voiceTitle:['Cầu nối song ngữ','Voice Bridge','음성 통역 브리지'],
 micOff:['Trình duyệt không hỗ trợ micro — hãy bấm câu mẫu bên dưới.','Microphone not supported — tap a sample phrase below.','마이크를 지원하지 않습니다 — 아래 예문을 탭하세요.'],
-visitorSide:['Khách quốc tế','International visitor','외국인 방문객'],localSide:['Hộ dân địa phương','Local resident','현지 주민'],listen:['🎙️ Nói','🎙️ Speak','🎙️ 말하기'],
+visitorSide:['Khách quốc tế','International visitor','외국인 방문객'],localSide:['Hộ dân địa phương','Local resident','현지 주민'],listen:['Nói','Speak','말하기'],
 tabOrders:['Đơn hàng','Orders','주문'],tabSpillover:['Mô phỏng lan tỏa kinh tế','Spillover simulator','경제 파급 시뮬레이터'],
 retention:['Tỷ lệ giữ chân khách quá cảnh','Transit retention rate','환승객 유치 비율'],spend:['Chi tiêu trung bình/khách (USD)','Avg. spend per customer (USD)','고객당 평균 지출 (USD)'],
 customers:['Khách tham gia trải nghiệm/ngày','Customers engaged per day','일일 참여 고객 수'],households:['Hộ dân/nghệ nhân hưởng lợi','Households/artisans benefiting','수혜 가구·장인 수'],

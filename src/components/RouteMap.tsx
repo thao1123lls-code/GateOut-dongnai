@@ -18,7 +18,7 @@ export function RouteMap({stops}:{stops:Stop[]}){
  const el=useRef<HTMLDivElement>(null),mapRef=useRef<L.Map|null>(null),flightLine=useRef<L.Polyline|null>(null),routeLines=useRef<L.Polyline[]>([]);
  const origin=FLIGHTS[flight].origin,originName=tx(lang,FLIGHTS[flight].originName);
  const route=[AIRPORT,...stops.map(s=>s.pos),AIRPORT],routeSegments=route.slice(0,-1).map((p,i)=>[p,route[i+1]] as [[number,number],[number,number]]);
- const segmentCount=Math.max(1,routeSegments.length),vehicleIcon=mode==='motorbike'?'🏍':mode==='bicycle'?'🚲':'🚗',current=active===0?`✈ ${originName} → LTH`:active<=routeSegments.length?`${vehicleIcon} ${active===1?'LTH':tx(lang,stops[active-2].name)} → ${active===routeSegments.length?'LTH':tx(lang,stops[active-1].name)}`:'';
+ const segmentCount=Math.max(1,routeSegments.length),vehicleIcon=mode==='motorbike'?'Motorbike':mode==='bicycle'?'Bicycle':'Car',current=active===0?`Flight ${originName} → LTH`:active<=routeSegments.length?`${vehicleIcon} ${active===1?'LTH':tx(lang,stops[active-2].name)} → ${active===routeSegments.length?'LTH':tx(lang,stops[active-1].name)}`:'';
  const labels={
   vi:{flight:'Máy bay',car:'Ô tô',motorbike:'Xe máy',bicycle:'Xe đạp',follow:'Theo lộ trình',stop:'Dừng',transport:'Chọn phương tiện'},
   en:{flight:'Plane',car:'Car',motorbike:'Motorbike',bicycle:'Bicycle',follow:'Follow route',stop:'Stop',transport:'Choose transport'},
@@ -46,9 +46,9 @@ export function RouteMap({stops}:{stops:Stop[]}){
   const map=mapRef.current;if(!map)return;
   routeLines.current.forEach(x=>x.remove());routeLines.current=[];
   flightLine.current?.remove();
-  const flightPath=L.polyline([origin,AIRPORT],{color:'#FF92D7',weight:4,dashArray:'8 8'}).addTo(map);flightLine.current=flightPath;
-  routeSegments.forEach((seg,i)=>routeLines.current.push(L.polyline(seg,{color:i===active-1?'#FF92D7':'#FFAAED',weight:i===active-1?7:4,dashArray:i===active-1?'':'3 5'}).addTo(map)));
-  route.slice(0,-1).forEach((p,i)=>L.circleMarker(p,{radius:i===0?9:7,color:'#7A235F',fillColor:i===0?'#FF92D7':'#FFAAED',fillOpacity:1,weight:2}).bindTooltip(i===0?'Long Thành (LTH)':tx(lang,stops[i-1].name)).addTo(map));
+  const flightPath=L.polyline([origin,AIRPORT],{color:'#0F263D',weight:3,dashArray:'8 8'}).addTo(map);flightLine.current=flightPath;
+  routeSegments.forEach((seg,i)=>routeLines.current.push(L.polyline(seg,{color:i===active-1?'#166534':'#7A8798',weight:i===active-1?5:3,dashArray:i===active-1?'':'3 5'}).addTo(map)));
+  route.slice(0,-1).forEach((p,i)=>L.circleMarker(p,{radius:i===0?9:7,color:'#0F263D',fillColor:i===0?'#FFFFFF':'#166534',fillOpacity:1,weight:2}).bindTooltip(i===0?'Long Thành (LTH)':tx(lang,stops[i-1].name)).addTo(map));
   if(active===0)map.fitBounds(L.latLngBounds([origin,AIRPORT]),{padding:[45,45],maxZoom:5});
   else if(routeSegments[active-1])map.fitBounds(L.latLngBounds(routeSegments[active-1]),{padding:[70,70],maxZoom:15});
  },[active,flight,stops.map(s=>s.id).join(),lang,jam,offline]);
@@ -69,12 +69,12 @@ export function RouteMap({stops}:{stops:Stop[]}){
    </fieldset>
    <button className={`chip ${follow?'on':''}`} onClick={()=>{setActive(0);setFollow(!follow)}}>{follow?`⏸ ${labels.stop}`:`▶ ${labels.follow}`}</button>
   </div>
-  <p className="text-sm font-semibold mb-3 text-[#7A235F]">{current}</p>
-  {offline?<svg viewBox="0 0 440 300" className="w-full h-80 bg-white rounded border border-[#FFC1FF]" aria-label="Bản đồ địa phương offline">
-   <rect width="440" height="300" fill="#fff"/><path d="M20 250C75 225 70 170 115 150S195 130 225 95S290 55 350 35" fill="none" stroke="#FFC1FF" strokeWidth="18" strokeLinecap="round"/>
-   {routeSegmentsFallback.map((seg,i)=><line key={i} x1={seg[0][0]} y1={seg[0][1]} x2={seg[1][0]} y2={seg[1][1]} stroke={active===i+1?'#FF92D7':'#FFAAED'} strokeWidth={active===i+1?7:4}/>)}
-   {route.slice(0,-1).map((p,i)=>{const [x,y]=xy(p);return <g key={i}><circle cx={x} cy={y} r="9" fill="#7A235F"/><text x={x} y={y+4} textAnchor="middle" fill="#fff" fontSize="10">{i===0?'✈':i}</text></g>})}
-   {active>0&&routeSegmentsFallback[active-1]&&<text x={(routeSegmentsFallback[active-1][0][0]+routeSegmentsFallback[active-1][1][0])/2} y={(routeSegmentsFallback[active-1][0][1]+routeSegmentsFallback[active-1][1][1])/2-10} textAnchor="middle" fill="#7A235F" fontSize="22">{vehicleIcon}</text>}
-  </svg>:<div ref={el} className="route-map h-80 rounded border border-[#FFC1FF]"/>}
+  <p className="text-sm font-semibold mb-3 text-[#0F263D] mono">{current}</p>
+  {offline?<svg viewBox="0 0 440 300" className="w-full h-80 bg-white rounded-lg border border-[#E5E4DF]" aria-label="Bản đồ địa phương offline">
+   <rect width="440" height="300" fill="#fff"/><path d="M20 250C75 225 70 170 115 150S195 130 225 95S290 55 350 35" fill="none" stroke="#E5E4DF" strokeWidth="12" strokeLinecap="round"/>
+   {routeSegmentsFallback.map((seg,i)=><line key={i} x1={seg[0][0]} y1={seg[0][1]} x2={seg[1][0]} y2={seg[1][1]} stroke={active===i+1?'#166534':'#7A8798'} strokeWidth={active===i+1?5:3}/>)}
+   {route.slice(0,-1).map((p,i)=>{const [x,y]=xy(p);return <g key={i}><circle cx={x} cy={y} r="9" fill="#0F263D"/><text x={x} y={y+4} textAnchor="middle" fill="#fff" fontSize="10">{i===0?'A':i}</text></g>})}
+   {active>0&&routeSegmentsFallback[active-1]&&<text x={(routeSegmentsFallback[active-1][0][0]+routeSegmentsFallback[active-1][1][0])/2} y={(routeSegmentsFallback[active-1][0][1]+routeSegmentsFallback[active-1][1][1])/2-10} textAnchor="middle" fill="#0F263D" fontSize="12" fontFamily="JetBrains Mono">{vehicleIcon}</text>}
+  </svg>:<div ref={el} className="route-map h-80 rounded-lg border border-[#E5E4DF]"/>}
  </div>;
 }

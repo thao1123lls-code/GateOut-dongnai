@@ -30,7 +30,7 @@ export function MerchantLogin({reason,onSuccess,onDone}:{reason:'signedOut'|'noR
   setTimeout(()=>{setIsIn(true);onDone();backRef.current?.focus({preventScroll:true})},650);
  };
  useEffect(()=>{if(!bad)return;const id=setTimeout(()=>setBad(false),500);return()=>clearTimeout(id)},[bad]);
- if(!hasSupabase)return <div className="card">⚠️ Chưa cấu hình Supabase (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).</div>;
+ if(!hasSupabase)return <div className="card">Chưa cấu hình Supabase (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).</div>;
  return <div ref={root} className={`${styles.ux} ${styles.u062} ${isIn?styles.isIn:''}`}>
   <form className={`${styles.pane} ${styles.login}`} noValidate onSubmit={submit}>
    <span className={styles.logo} aria-hidden="true"/>

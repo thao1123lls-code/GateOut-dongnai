@@ -7,6 +7,7 @@ import {signOut} from '../services/auth';
 import {VoiceBridgeModal} from '../components/VoiceBridgeModal';
 import type {Order} from '../context/AppContext';
 import {MerchantLogin} from '../components/MerchantLogin';
+import {Languages} from 'lucide-react';
 import {getCloudOrders,subscribeOrders,updateCloudOrderStatus,type CloudOrderStatus} from '../services/dataService';
 
 function LoginGate({reason,onSuccess,onDone}:{reason:'signedOut'|'noRole';onSuccess:()=>void;onDone:()=>void}){
@@ -53,7 +54,7 @@ export default function Merchant(){
  return <>
  <div className="flex justify-between items-center flex-wrap gap-2">
   <p className="text-sm">{demoMode?'Hộ dân Lộc An – Bình Sơn / HTX Tân Triều':`${profile?.email} · ${profile?.role}`}</p>
-  <div className="flex gap-2"><button className="chip" onClick={()=>setVoice(true)}>🗣️ {t('voiceBtn')}</button>{!demoMode&&<button className="chip" onClick={()=>signOut()}>Đăng xuất</button>}</div>
+  <div className="flex gap-2"><button className="chip flex items-center gap-2" onClick={()=>setVoice(true)}><Languages size={16} strokeWidth={1.75}/>{t('voiceBtn')}</button>{!demoMode&&<button className="chip" onClick={()=>signOut()}>Đăng xuất</button>}</div>
  </div>
  <p className="text-xs text-slate-500">Dữ liệu mô phỏng · Phạm vi quản lý của tài khoản Hộ dân / HTX</p>
  {toast&&<div role="status" className="fixed top-3 right-3 z-[2000] card !bg-emerald-500 font-bold">{t('newOrder')} {orders[0]?.id}</div>}

@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {useApp} from '../context/AppContext';
+import {Mic} from 'lucide-react';
 // Dữ liệu mô phỏng: cầu nối song ngữ dùng SpeechRecognition/speechSynthesis của trình duyệt,
 // có fallback câu thoại mẫu khi không có micro hoặc môi trường quá ồn (hội trường demo).
 const PHRASES:[string,string,string][]=[
@@ -61,11 +62,11 @@ export function VoiceBridgeModal({onClose}:{onClose:()=>void}){
   <div className={`flex-1 overflow-y-auto p-3 space-y-2 ${rotate?'rotate-180':''} ${side==='vi'?'bg-amber-50':'bg-sky-50'}`}>
    <p className="text-xs font-bold text-slate-500">{t(side==='vi'?'localSide':'visitorSide')}</p>
    <div className="flex flex-wrap gap-1">{PHRASES.map((p,i)=><button key={i} className="chip text-xs" onClick={()=>sayPhrase(side,i)}>{p[side==='vi'?0:fIdx]}</button>)}</div>
-   <button className="btn text-xs" disabled={!supported} onClick={()=>listen(side)}>{supported?t('listen'):t('micOff')}</button>
+   <button className="btn text-xs flex items-center gap-2" disabled={!supported} onClick={()=>listen(side)}><Mic size={15} strokeWidth={1.75}/>{supported?t('listen'):t('micOff')}</button>
   </div>
  );
  return <div className="fixed inset-0 z-[3000] bg-black/80 flex items-center justify-center p-3" role="dialog" aria-label={t('voiceTitle')}>
-  <div className="bg-white rounded-2xl w-full max-w-md flex flex-col h-[560px] overflow-hidden">
+  <div className="bg-white rounded-xl w-full max-w-md flex flex-col h-[560px] overflow-hidden border border-[#E5E4DF] shadow-[0_8px_24px_rgba(15,23,42,0.08)]">
    <div className="px-3 py-1 bg-slate-100 text-[11px] text-slate-500 text-center">Dữ liệu mô phỏng · Dịch mẫu cục bộ</div>
    <Panel side="foreign" rotate/>
    <div className="h-28 overflow-y-auto border-y px-3 py-1 text-xs space-y-1 bg-slate-50">

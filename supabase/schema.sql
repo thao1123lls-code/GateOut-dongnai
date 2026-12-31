@@ -1,0 +1,4 @@
+-- The canonical schema is maintained in migrations/.
+-- Apply pending migrations with `npx supabase db push`.
+-- Do not execute the former demo schema: it allowed anonymous order writes and
+-- session-header based order reads, which are intentionally removed.

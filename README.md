@@ -1,166 +1,271 @@
-# GateOut Đồng Nai – Nền tảng PWA đảm bảo an toàn quá cảnh theo thời gian thực, chuẩn hóa hải quan OCOP và kết nối cộng đồng đa ngôn ngữ tại Đô thị sân bay Long Thành.
+# GateOut Đồng Nai
 
-**Hệ sinh thái kết nối Hành khách Quá cảnh với Du lịch Xanh và Sinh kế Cộng đồng Đô thị Sân bay Long Thành**
+> Nền tảng PWA hỗ trợ hành khách quá cảnh tại Sân bay Quốc tế Long Thành kết nối lộ trình an toàn, đặc sản OCOP Đồng Nai, soát hành lý cabin X-Ray và cộng đồng địa phương theo thời gian thực.
 
-GateOut Đồng Nai là một MVP web app (định hướng PWA) giúp hành khách quá cảnh tại Cảng HKQT Long Thành tận dụng thời gian chờ để trải nghiệm du lịch sinh thái – văn hóa quanh Đồng Nai một cách **an toàn, có thể giải trình bằng công thức toán học**, đồng thời tạo đầu ra kinh tế trực tiếp cho hộ dân/HTX địa phương qua sàn đặc sản OCOP "Air-Ready".
-
-> ⚠️ Đây là bản demo cho thuyết trình/cuộc thi. Mọi số liệu chuyến bay, giao thông, doanh thu đều được gắn nhãn **"Dữ liệu mô phỏng (Demo)"**.
+[![React](https://img.shields.io/badge/React-18-0F263D?style=flat&logo=react)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-6-4A8BAB?style=flat&logo=vite)](https://vite.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-Cloud-166534?style=flat&logo=supabase)](https://supabase.com/)
 
 ---
 
-## 1. Vấn đề & Giải pháp
+## Tổng quan
 
-Hành khách quá cảnh dài giờ tại Long Thành thường chỉ ngồi chờ trong sân bay, trong khi vùng Đồng Nai xung quanh có nhiều điểm đến văn hóa – sinh thái – làng nghề chưa được kết nối. GateOut giải quyết bài toán này bằng:
+GateOut Đồng Nai giúp hành khách tận dụng thời gian quá cảnh để khám phá Đồng Nai trong giới hạn an toàn trước giờ bay. Hệ thống kết hợp các công cụ tính toán lộ trình có thể giải thích, danh mục OCOP, soát hành lý, đặt hàng, truy xuất sản phẩm và bảng điều hành cho Hộ dân / HTX.
 
-- Một **Rule-based Safety Engine** tính toán minh bạch thời gian còn lại an toàn trước giờ bay, tự động đề xuất và cắt giảm lộ trình khi có rủi ro giao thông — **không phó mặc việc tính giờ cho AI sinh text**.
-- Một **sàn thương mại OCOP** cho phép khách mua đặc sản đạt chuẩn an ninh hàng không, nhận hàng qua locker thông minh trước giờ bay.
-- Một **dashboard cộng đồng** giúp hộ dân/HTX theo dõi đơn hàng và doanh thu theo thời gian thực.
+Các số liệu chuyến bay, doanh thu, giao thông, đơn hàng và sản phẩm dùng để minh họa trong demo đều được ghi nhận là dữ liệu mô phỏng; nội dung không thay thế quy định hải quan, kiểm dịch hoặc an ninh hàng không chính thức.
 
-## 2. Bốn màn hình chính
+## Tính năng chính
+
+### Cho hành khách quá cảnh
+
+- Chọn chuyến bay mẫu, điểm xuất phát, ngày bay, hạng ghế và số hành khách.
+- Xem lộ trình theo thời gian với bản đồ vệ tinh Leaflet.
+- Tính quỹ thời gian an toàn trước giờ khởi hành bằng Rule-based Safety Engine.
+- Theo dõi trạng thái đồng hồ sinh học và điều chỉnh lộ trình phù hợp.
+- Soát cơ bản quy định hải quan, chất lỏng và kiểm dịch đa chặng.
+- Mua đặc sản OCOP, tạo giỏ hàng, chọn Locker nhận hàng và xuất thẻ khai báo.
+- Kiểm tra hành lý Cabin X-Ray theo giới hạn 7 kg, 1 L / 100 ml và tự động chia Cabin / Locker.
+- Quét QR truy xuất nguồn gốc từng sản phẩm.
+- Giao tiếp song ngữ VI / EN / KR bằng văn bản, giọng nói hoặc mẫu câu nhanh.
+
+### Cho Hộ dân / HTX OCOP
+
+- Đăng nhập riêng theo vai trò `MERCHANT`.
+- Quản lý đơn hàng OCOP và trạng thái xử lý.
+- Cập nhật mã Locker khi bàn giao.
+- Quản lý danh mục sản phẩm, giá, mô tả, kho hàng và trạng thái còn hàng.
+- Cập nhật tên gian hàng, địa chỉ, số điện thoại và trạng thái nhận đơn.
+- Theo dõi đơn mới và dữ liệu thời gian thực qua Supabase Realtime.
+
+### Cho Quản trị viên
+
+- Đăng nhập riêng theo vai trò `ADMIN`.
+- Theo dõi dữ liệu tổng hợp và trạng thái hệ thống.
+- Điều phối hệ số giao thông mô phỏng.
+- Duyệt hoặc thu hồi trạng thái sản phẩm OCOP Air-Ready.
+- Truy cập mô phỏng lan tỏa kinh tế đô thị sân bay.
+
+## Các trang trong ứng dụng
 
 | Route | Chức năng |
 |---|---|
-| `/` | Chọn chuyến bay mẫu (VN602 4h / KE475 6h / SQ185 10h), quét QR boarding pass (giả lập), chọn sở thích (Văn hóa, Sinh thái, Ẩm thực, Làng nghề) |
-| `/explore` | AI Micro-Tour Explorer: timeline lộ trình theo giờ, bản đồ Leaflet (tự fallback SVG khi mất mạng), Safety Buffer Meter, nút giả lập kẹt xe cao tốc, modal công thức tính toán sống |
-| `/market` | Sàn đặc sản OCOP "Air-Ready": 6 sản phẩm, huy hiệu chuẩn an ninh hàng không, QR truy xuất nguồn gốc, giỏ hàng + chọn Pick-up Locker, điểm AeroGreen Credit |
-| `/merchant` | Dashboard hộ dân/cộng đồng: nhận đơn real-time, 4 KPI, biểu đồ doanh thu/lưu lượng khách, quản lý trạng thái đơn hàng |
+| `/` | Trang chủ, giới thiệu nền tảng, chọn chuyến bay và sở thích |
+| `/login` | Cổng đăng nhập / đăng ký theo vai trò Hành khách, Hộ dân / HTX và Quản trị |
+| `/explore` | Lộ trình quá cảnh, Safety Buffer, bản đồ, Circadian Engine và Voice Bridge |
+| `/market` | Sàn OCOP, giỏ hàng, Locker, hải quan, thẻ khai báo và truy xuất QR |
+| `/xray` | Máy soi Cabin X-Ray, giới hạn hành lý và phân chia Cabin / Locker |
+| `/product/:id` | Chi tiết và truy xuất một sản phẩm OCOP |
+| `/trace/:id` | Trang truy xuất bằng mã QR |
+| `/merchant` | Bảng điều hành dành cho Hộ dân / HTX |
+| `/admin` | Bảng điều phối dành cho Quản trị viên |
+| `/privacy` | Chính sách quyền riêng tư |
+| `/auth/callback` | Xử lý callback xác nhận email và phiên đăng nhập |
 
-Kèm theo **Stage Demo Bar** nổi (góc dưới màn hình) với 4 kịch bản bấm nhanh cho bài thuyết trình 90 giây, nút Reset dữ liệu, và ví **AeroGreen Credit** quy đổi voucher.
+## Công nghệ
 
-## 3. Thuật toán cốt lõi — Rule-based Safety Engine
+- React 18 + TypeScript
+- Vite 6
+- React Router
+- Tailwind CSS 4
+- Leaflet + OpenStreetMap
+- Recharts
+- Lucide React
+- QRCode React
+- Supabase Auth, Postgres, Realtime và Row Level Security
+- Google Translate widget nội bộ cho các ngôn ngữ giao diện mở rộng
+- Web Speech / SpeechSynthesis và mẫu câu đa ngôn ngữ
 
-File: [`src/lib/routingEngine.ts`](./src/lib/routingEngine.ts)
+## Phân quyền
 
-```
-T_available = T_transit − (T_immigration + T_checkin + α · T_travel + B_safety)
-```
+Ứng dụng có ba vai trò chính trong hồ sơ `public.profiles`:
 
-| Biến | Ý nghĩa | Giá trị mặc định |
-|---|---|---|
-| `T_transit` | Tổng thời gian quá cảnh | theo chuyến bay đã chọn |
-| `T_immigration` | Thời gian xuất/nhập cảnh ước tính | 45 phút |
-| `T_checkin` | Quay lại ga, an ninh, ra cửa bay | 75 phút |
-| `α` (alpha) | Hệ số mật độ giao thông | 1.0 bình thường · 1.2 đông nhẹ · 1.55 sự cố kẹt xe |
-| `T_travel` | Tổng thời gian di chuyển khứ hồi bằng xe điện | tính theo tổ hợp điểm dừng |
-| `B_safety` | Vùng đệm an toàn tối thiểu | 40 phút |
+| Vai trò | Quyền truy cập chính |
+|---|---|
+| `PASSENGER` | `/explore`, `/market`, `/xray`, ví AeroGreen và đơn hàng của chính mình |
+| `MERCHANT` | `/merchant`, quản lý đơn và sản phẩm thuộc phạm vi giao dịch của hộ dân / HTX |
+| `ADMIN` | `/admin`, duyệt OCOP, điều phối giao thông và thống kê tổng hợp |
 
-Khi `α` tăng (ví dụ bật **"Giả lập kẹt xe cao tốc"**) khiến vùng đệm tụt dưới ngưỡng an toàn, engine **tự động loại bỏ điểm dừng xa nhất/ưu tiên thấp nhất**, tính lại lộ trình, và trả về `replanReason` để hiển thị trực quan lý do thay đổi trên giao diện — tách bạch rõ với phần **AI Personalization** (gợi ý cá nhân hóa, có thể gắn Gemini API) ở `src/services/aiService.ts`.
+Quyền route được kiểm tra trên giao diện và được siết lại bằng Supabase RLS ở backend. Người dùng không thể tự cấp vai trò `ADMIN` qua metadata đăng ký; logic tạo hồ sơ luôn ép vai trò khách đăng ký thông thường về `PASSENGER`, trừ luồng đăng ký Hộ dân có kiểm tra nghiệp vụ.
 
-## 4. Tech stack
+## Chạy dự án local
 
-- **Frontend**: React 18 + Vite + TypeScript, Tailwind CSS v4
-- **Routing**: React Router
-- **Bản đồ**: Leaflet + OpenStreetMap, có chế độ fallback bản đồ vector SVG tương tác khi mất mạng/tile lỗi
-- **Biểu đồ**: Recharts
-- **Icon**: lucide-react
-- **QR code**: qrcode.react
-- **Backend-as-a-service**: Supabase (Postgres + Realtime) cho đơn hàng đồng bộ thời gian thực giữa nhiều thiết bị; tự fallback về `localStorage` + `BroadcastChannel` nếu chưa cấu hình
-- **AI (tuỳ chọn)**: Gemini API qua `src/services/aiService.ts`, tự fallback về gợi ý cục bộ nếu chưa có key
-- **i18n**: VI / EN / KR, toàn bộ nhãn UI — `src/lib/i18n.ts`
-- **PWA-ready**: `public/manifest.json` + meta viewport chuẩn mobile
+### Yêu cầu
 
-## 5. Cấu trúc thư mục
+- Node.js 18 trở lên
+- npm
+- Supabase project nếu cần đăng nhập, đơn hàng realtime hoặc quản lý dữ liệu cloud
 
-```
-src/
-├─ data/mockData.ts        # Dữ liệu mẫu: chuyến bay, điểm dừng, sản phẩm OCOP
-├─ lib/
-│  ├─ routingEngine.ts     # Thuật toán Rule-based Safety Engine
-│  └─ i18n.ts              # Từ điển đa ngôn ngữ VI/EN/KR
-├─ context/AppContext.tsx  # State toàn cục + tích hợp Supabase Realtime
-├─ services/
-│  ├─ aiService.ts         # AI Personalization (Gemini, có fallback)
-│  └─ supabaseClient.ts    # Khởi tạo Supabase client (an toàn khi thiếu env)
-├─ components/             # UI dùng chung: Shell, RouteMap, Modal...
-└─ pages/                  # Home, Explore, Market, Merchant
-```
-
-## 6. Chạy dự án local
-
-Yêu cầu: Node.js ≥ 18.
+### Cài đặt
 
 ```bash
-git clone https://github.com/thao1123lls-code/aeropulse-dongnai.git
-cd aeropulse-dongnai
+git clone https://github.com/thao1123lls-code/GateOut-dongnai.git
+cd GateOut-dongnai
 npm install
 npm run dev
 ```
 
-Mở địa chỉ Vite hiện ra trong terminal (mặc định `http://localhost:5173`).
+Mặc định ứng dụng chạy tại:
 
-Build production và kiểm tra lỗi TypeScript:
+```text
+http://localhost:5173
+```
+
+### Cấu hình môi trường
+
+Tạo `.env` từ `.env.example`:
+
+```bash
+cp .env.example .env
+```
+
+Điền cấu hình Supabase:
+
+```env
+VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=<publishable-or-anon-key>
+```
+
+Tùy chọn, cấu hình Gemini nếu cần bật gợi ý AI:
+
+```env
+VITE_GEMINI_API_KEY=<api-key>
+```
+
+Không đưa `service_role key` hoặc khóa bí mật vào frontend, Git hoặc biến `VITE_*`.
+
+Khi chưa cấu hình Supabase, ứng dụng vẫn chạy ở chế độ demo/local bằng `localStorage` và dữ liệu mô phỏng. Khi đăng nhập được cấu hình, đơn hàng và sản phẩm có thể đồng bộ realtime trên Supabase.
+
+## Thiết lập Supabase
+
+Các migration SQL nằm trong thư mục `supabase/migrations`.
+
+```bash
+npx supabase login
+npx supabase link --project-ref <project-ref>
+npx supabase db push --remote
+```
+
+Trong Supabase Dashboard, cấu hình Authentication:
+
+- Email provider được bật.
+- Site URL trỏ đến domain ứng dụng.
+- Redirect URL cho local phát triển:
+
+```text
+http://localhost:5173/auth/callback
+```
+
+- Thêm domain production tương ứng nếu đã deploy.
+
+Bảng dữ liệu chính:
+
+- `public.profiles`
+- `public.products`
+- `public.orders`
+- `public.merchants`
+- `public.system_config`
+
+Các migration cập nhật role, profile Hộ dân, danh mục sản phẩm, tồn kho, trạng thái đơn, Locker và chính sách RLS.
+
+## Tài khoản demo
+
+Mật khẩu demo cần được quản trị viên thiết lập hoặc reset trong Supabase Dashboard; không lưu password hoặc secret trong mã nguồn.
+
+Ví dụ tài khoản mẫu:
+
+| Vai trò | Email |
+|---|---|
+| Hành khách | `passenger.lt@dongnai-air.vn` |
+| Hộ dân / HTX | `merchant.lt@dongnai-air.vn` |
+| Quản trị viên | `admin.lt@dongnai-air.vn` |
+
+Tài khoản Hành khách hoặc Hộ dân mới chỉ được gán quyền phù hợp qua Auth trigger và profile; tài khoản Quản trị phải được cấp thủ công bởi quản trị Supabase.
+
+## Kiểm tra và build
+
+Kiểm tra TypeScript:
+
+```bash
+npx tsc --noEmit
+```
+
+Build production:
 
 ```bash
 npm run build
+```
+
+Chạy bản build:
+
+```bash
 npm run preview
 ```
 
-### Biến môi trường (tuỳ chọn)
+Output production được tạo tại thư mục `dist`.
 
-Tạo file `.env` (xem mẫu ở `.env.example`):
+## Kiểm tra luồng Realtime
 
-```bash
-VITE_SUPABASE_URL=            # URL project Supabase (API URL)
-VITE_SUPABASE_ANON_KEY=       # Publishable/anon key
-VITE_GEMINI_API_KEY=          # (tuỳ chọn) bật gợi ý AI thật thay vì gợi ý cục bộ
+1. Đăng nhập tài khoản Hộ dân hoặc Hành khách phù hợp.
+2. Mở `/market` ở trình duyệt thứ nhất.
+3. Thêm OCOP vào giỏ và đặt hàng.
+4. Mở `/merchant` ở trình duyệt thứ hai.
+5. Xác nhận đơn mới xuất hiện mà không tải lại trang.
+6. Cập nhật trạng thái và nhập mã Locker.
+7. Kiểm tra đơn trạng thái đồng bộ ở Hành khách và Admin.
+
+Không cấu hình Supabase thì luồng Realtime chỉ hoạt động trong phạm vi browser/localStorage.
+
+## Đa ngôn ngữ
+
+Ứng dụng hỗ trợ:
+
+- Tiếng Việt
+- English
+- 한국어
+
+Ngôn ngữ được chọn từ Header; bộ dịch cục bộ nằm trong `src/lib/i18n.ts` và `src/lib/globalLanguage.ts`. Một số ngôn ngữ bổ sung có thể được hỗ trợ qua Google Translate widget nội bộ.
+
+## Cấu trúc thư mục
+
+```text
+src/
+├─ components/          # Header, Footer, Modal, bản đồ và Voice Bridge
+├─ context/             # State toàn ứng dụng, phiên đăng nhập và đơn hàng
+├─ data/                # Dữ liệu chuyến bay và sản phẩm OCOP
+├─ lib/                 # Routing Engine, X-Ray rules, i18n và RBAC
+├─ pages/               # Home, Explore, Market, X-Ray, Merchant, Admin
+├─ services/            # Supabase, Auth, dữ liệu và AI fallback
+public/
+└─ products/            # Hình ảnh đặc sản OCOP
+supabase/
+└─ migrations/          # Migration bảng dữ liệu và chính sách RLS
 ```
 
-Nếu không cấu hình Supabase, app vẫn chạy đầy đủ tính năng, chỉ khác là đồng bộ đơn hàng giới hạn trong cùng một trình duyệt (qua `localStorage` + `BroadcastChannel`) thay vì giữa nhiều thiết bị.
+## Deploy
 
-## 7. Kiểm tra đồng bộ thời gian thực `/market` ↔ `/merchant`
+### Vercel
 
-1. Mở `/market` ở một tab/thiết bị (vd điện thoại quét QR demo), đặt một đơn hàng OCOP.
-2. Mở `/merchant` ở tab/thiết bị khác (vd máy chiếu) — đơn hàng, KPI doanh thu và lượng CO₂ sẽ tự cập nhật kèm toast "Có đơn hàng mới!" mà **không cần tải lại trang**.
-3. Nếu đã cấu hình Supabase, bước trên hoạt động **giữa các thiết bị khác nhau**; nếu không, chỉ hoạt động giữa các tab cùng trình duyệt.
-
-## 8. Thiết lập Supabase Cloud
-
-Schema, chính sách RLS, trigger hồ sơ và Realtime được quản lý bằng các migration trong `supabase/migrations/`. Sau khi link đúng project, áp dụng migration bằng:
-
-```bash
-npx supabase db push
-```
-
-Tạo `.env` từ `.env.example` và điền `VITE_SUPABASE_URL` cùng `VITE_SUPABASE_ANON_KEY`. Không đưa service-role key vào frontend hoặc Git.
-
-## 9. Email (Gmail) / Mật khẩu và RBAC
-
-Supabase Auth quản lý phiên và JWT; quyền dữ liệu được kiểm tra lại bằng RLS. Vai trò hồ sơ là `PASSENGER`, `MERCHANT` hoặc `ADMIN`; tài khoản đăng ký mới luôn nhận vai trò `PASSENGER`, không nhận quyền quản trị từ metadata phía client.
-
-- **Hành khách:** đăng ký/đăng nhập bằng Email và mật khẩu. Khi đăng ký, người dùng nhập họ tên; nếu cần xác nhận, hãy kiểm tra hộp thư và thư mục thư rác.
-- **Hộ dân / HTX:** đăng nhập bằng Email và mật khẩu; tài khoản phải được cấp đúng vai trò và `merchant_id`.
-- **Quản trị viên:** đăng nhập bằng Email và mật khẩu tại tab riêng. Tài khoản Admin được cấp bởi quản trị viên, không thể tự đăng ký.
-- **`/auth/callback`:** hoàn tất xác nhận Email, tải hồ sơ phân quyền và điều hướng theo vai trò. Truy cập trực tiếp khi không có xác nhận sẽ quay về trang đăng nhập.
-- **`/privacy`:** chính sách quyền riêng tư và hướng dẫn yêu cầu xóa dữ liệu.
-- **RLS:** hành khách chỉ đọc đơn của mình; hộ dân chỉ đọc/cập nhật trạng thái đơn thuộc merchant của mình; Admin có quyền quản trị đã khai báo trong migration.
-
-## 10. Deploy
-
-**Vercel**
 ```bash
 npm i -g vercel
 vercel
 ```
-Hoặc kết nối trực tiếp repo GitHub này trong dashboard Vercel (import project → chọn repo → build command `npm run build`, output `dist`). File `vercel.json` đã cấu hình rewrite cho SPA routing.
 
-**Netlify**
+Hoặc import repository vào Vercel và cấu hình:
+
+- Build command: `npm run build`
+- Output directory: `dist`
+- Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+
+File `vercel.json` đã cấu hình rewrite cho SPA routing.
+
+### Netlify
+
 ```bash
 npm run build
-netlify deploy --prod --dir=dist
+npx netlify deploy --prod --dir=dist
 ```
-File `public/_redirects` đã cấu hình sẵn cho SPA routing.
 
-Nhớ thêm các biến môi trường `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (và `VITE_GEMINI_API_KEY` nếu dùng) vào phần Environment Variables của nền tảng deploy.
+## Bản quyền
 
-## 11. Bốn tính năng đột phá (nâng cấp 2026-12-30)
-
-Toàn bộ 4 tính năng dưới đây chạy 100% client-side, không cần backend trả phí, và gắn nhãn rõ "Dữ liệu mô phỏng" ở mọi số liệu minh hoạ.
-
-1. **Circadian Jet-Lag Matcher** (`src/lib/circadianEngine.ts`) — mỗi chuyến bay mẫu có điểm khởi hành + múi giờ (London UTC+0, Seoul UTC+9, Sydney UTC+11) và số giờ bay. Hệ thống tính "giờ đồng hồ sinh học" (bio hour) tại thời điểm hạ cánh để xếp vào 1 trong 3 trạng thái: `Gentle Recovery`, `Light Reset`, `High Energy`. `routingEngine.ts` dùng trạng thái này để cộng/trừ điểm ưu tiên cho từng điểm dừng theo mức năng lượng (`energy: 1–3`) của điểm đó. Thẻ giải thích khoa học hiển thị trên `/explore`.
-2. **AI Customs & Carry-on Guard** (`src/lib/customsRules.ts`) — trên `/market`, chọn quốc gia điểm đến tiếp theo (Úc, Nhật, EU, Mỹ, Hàn Quốc); mỗi sản phẩm được gắn huy hiệu xanh/vàng/đỏ theo 2 tiêu chí: chất lỏng <100ml và quy định kiểm dịch/hải quan cơ bản (mô phỏng, không phải tư vấn pháp lý chính thức). Nút "Xuất thẻ khai báo (Customs Card)" mở modal song ngữ kèm mã QR.
-3. **Split-Screen Voice Bridge** (`src/components/VoiceBridgeModal.tsx`) — nút "Giao tiếp song ngữ với Hộ dân" ở điểm dừng Lộc An – Bình Sơn trên `/explore` và trên `/merchant`. Giao diện chia đôi màn hình (nửa trên xoay 180° cho khách quốc tế đối diện). Dùng `SpeechRecognition`/`speechSynthesis` của trình duyệt; tự động hiện nút câu thoại mẫu (phrasebook VI/EN/KR) khi trình duyệt không hỗ trợ micro hoặc môi trường quá ồn.
-4. **Aerotropolis Spillover Simulator** (`src/lib/spilloverModel.ts`, tab "Mô phỏng lan tỏa kinh tế" trong `/merchant`) — hai thanh trượt *tỷ lệ giữ chân khách quá cảnh (1–10%)* và *chi tiêu trung bình/khách ($35–120)* cập nhật thời gian thực: doanh thu giữ lại, số hộ dân/nghệ nhân hưởng lợi, kg CO₂ cắt giảm, và biểu đồ phân bổ theo 4 cụm cộng đồng (Lộc An–Bình Sơn, Tân Triều, Biên Hòa, Trị An) bằng `recharts`. Công thức ước tính hiển thị dưới biểu đồ.
-
-## 12. Giấy phép
-
-Mã nguồn phục vụ mục đích demo/thuyết trình. Vui lòng liên hệ nhóm phát triển trước khi sử dụng cho mục đích thương mại.
+Mã nguồn phục vụ mục đích demo, nghiên cứu và thuyết trình. Liên hệ nhóm phát triển trước khi sử dụng thương mại.

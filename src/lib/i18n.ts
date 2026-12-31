@@ -1,8 +1,9 @@
 import type {L} from '../data/mockData';
 export type Lang='vi'|'en'|'kr';
-export const tx=(l:Lang,v:L)=>v[l==='vi'?0:l==='en'?1:2];
+export type AppLang=Lang|'zh'|'ja'|'fr'|'en-au'|'es';
+export const tx=(l:AppLang,v:L)=>v[l==='vi'?0:l==='kr'?2:1];
 export const T={
-home:['Chuyến bay','Flight','항공편'],explore:['Lộ trình','Itinerary','일정'],market:['Đặc sản','Market','특산품'],merchant:['Hộ dân','Merchants','판매자'],
+home:['Chuyến bay','Flight','항공편'],explore:['Lộ trình','Itinerary','일정'],market:['Đặc sản','Market','특산품'],xray:['Soi X-Ray','Cabin X-Ray','캐빈 X-Ray'],merchant:['Hộ dân','Merchants','판매자'],
 admin:['Quản trị','Admin','관리'],
 pick:['Chọn chuyến quá cảnh','Choose your transit flight','환승 항공편 선택'],scan:['Quét QR thẻ lên tàu','Scan boarding pass','탑승권 스캔'],
 prefs:['Sở thích','Interests','관심사'],culture:['Văn hóa','Culture','문화'],eco:['Sinh thái','Nature','생태'],food:['Ẩm thực','Food','음식'],craft:['Làng nghề','Crafts','공예'],

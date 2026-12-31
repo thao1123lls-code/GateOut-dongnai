@@ -1,13 +1,14 @@
 import type {ReactNode} from 'react';
 import {Link,NavLink,useNavigate,useLocation} from 'react-router-dom';
 import {useState} from 'react';
-import {Plane,Map,ShoppingBag,Store,Wallet,MapPin,Phone,Globe,Zap} from 'lucide-react';
+import {Plane,Map,ShoppingBag,Store,Wallet,MapPin,Phone,Globe,Zap,ScanLine} from 'lucide-react';
 import {useApp} from '../context/AppContext';
 import {DEMO_ROLES,ROLE_PERMISSIONS,type DemoRole} from '../lib/rbac';
 import {AUTH_T,tx} from '../lib/i18n';
+import {setTranslateCookie} from '../lib/globalLanguage';
 import {getProfileDisplayName,signOut} from '../services/auth';
 export const Modal=({children,onClose}:{children:ReactNode;onClose:()=>void})=>{const {t}=useApp();return <div className="fixed inset-0 z-[2000] bg-[#14171A]/35 backdrop-blur-sm grid place-items-center p-4"><div className="card w-full max-w-md space-y-3">{children}<button className="btn" onClick={onClose}>{t('close')}</button></div></div>};
-export const Logo=()=> <NavLink to="/" aria-label="GateOut Đồng Nai" className="flex items-center gap-2 mr-auto shrink-0">
+export const Logo=({hero=false}:{hero?:boolean})=> <NavLink to="/" aria-label="GateOut Đồng Nai" className="flex items-center gap-2 mr-auto shrink-0">
  <svg viewBox="0 0 48 48" className="w-10 h-10 shrink-0" aria-hidden="true">
   <rect x="2" y="2" width="44" height="44" rx="10" fill="#fff" stroke="#0F263D" strokeWidth="1.5"/>
   <path d="M5 27h8l3-5 4 10 4-7 3 3h6l3-4h6" fill="none" stroke="#166534" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -19,7 +20,7 @@ export const Logo=()=> <NavLink to="/" aria-label="GateOut Đồng Nai" classNam
   </g>
   <circle cx="39" cy="8" r="2" fill="#166534"/>
  </svg>
- <span className="hidden sm:flex flex-col items-start whitespace-nowrap text-[#0F263D]">
+ <span className={`hidden sm:flex flex-col items-start whitespace-nowrap ${hero?'text-white':'text-[#0F263D]'}`}>
   <span className="text-lg font-semibold leading-[1.05] tracking-[-0.025em]">GateOut</span>
   <span className="text-[9px] font-medium leading-tight tracking-[0.14em]">ĐỒNG NAI</span>
  </span>
@@ -42,7 +43,7 @@ const Footer=()=>{
 export function Shell({children}:{children:ReactNode}){
  const {t,lang,set,points,order,reset,effectiveRole,profile,roleError}=useApp(),go=useNavigate(),location=useLocation(),home=location.pathname==='/';
  const [wallet,setWallet]=useState(false),[bar,setBar]=useState(false),[headerError,setHeaderError]=useState('');
- const passengerNav=[['/','home',Plane],['/explore','explore',Map],['/market','market',ShoppingBag]] as const;
+ const passengerNav=[['/','home',Plane],['/explore','explore',Map],['/market','market',ShoppingBag],['/xray','xray',ScanLine]] as const;
  const merchantNav=[['/merchant','merchant',Store]] as const;
  const adminNav=[['/admin','admin',Store]] as const;
  const nav=effectiveRole==='merchant'?merchantNav:effectiveRole==='admin'?adminNav:passengerNav;
@@ -57,14 +58,21 @@ export function Shell({children}:{children:ReactNode}){
   }catch(error){setHeaderError(error instanceof Error?error.message:'Không thể đăng xuất.')}
  };
  return <div className="min-h-screen flex flex-col">
-  <header className={`text-[#14171A] flex flex-wrap items-center gap-2 sm:gap-3 p-3 md:px-12 ${home?'absolute inset-x-0 top-0 z-[2000] md:py-5':'sticky top-0 z-[2000] bg-white/95 backdrop-blur border-b border-[#E5E4DF]'}`}><Logo/>
-   {profile&&<nav className={`nav-safe fixed bottom-0 inset-x-0 z-[1000] flex justify-around bg-white border-t border-[#E5E4DF] md:border-0 p-2 md:static md:gap-2 ${home?'md:bg-transparent':''}`}>{nav.map(([to,k,I])=><NavLink key={to} to={to} className={({isActive})=>`flex flex-col md:flex-row items-center gap-1 px-3 py-2 rounded-lg text-xs md:text-sm transition ${isActive?'text-[#0F263D] font-bold bg-[#EEF2F5]':'text-[#5B6470]'}`}><I size={18} strokeWidth={1.75}/>{t(k)}</NavLink>)}</nav>}
+  <header className={`flex flex-wrap items-center gap-2 sm:gap-3 p-3 md:px-12 text-white ${home?'hero-header absolute inset-x-0 top-0 z-[2000] md:py-5 bg-transparent':'sticky top-0 z-[2000] bg-[#4a8bab] border-b border-[#355f86]'}`}><Logo hero/>
+   {profile&&<nav className={`nav-safe fixed bottom-0 inset-x-0 z-[1000] flex justify-around bg-white border-t border-[#E5E4DF] md:border-0 p-2 md:static md:gap-2 md:bg-transparent`}>{nav.map(([to,k,I])=><NavLink key={to} to={to} className={({isActive})=>`flex flex-col md:flex-row items-center gap-1 px-3 py-2 rounded-lg text-xs md:text-sm transition ${isActive?'text-[#0F263D] font-bold bg-[#EEF2F5] md:text-white md:bg-white/15':'text-[#5B6470] md:text-white/90 md:bg-transparent'}`}><I size={18} strokeWidth={1.75}/>{t(k)}</NavLink>)}</nav>}
    {profile?<div className="ml-auto flex items-center gap-2">
-    {effectiveRole==='passenger'&&<button className="header-control flex gap-1 items-center border border-[#E5E4DF] bg-white" onClick={()=>setWallet(true)}><Wallet size={18} strokeWidth={1.75}/><span className="mono">{points}</span></button>}
-    <span className="hidden lg:inline text-xs text-slate-500">{getProfileDisplayName(profile)}</span>
-    <button className="header-control border border-[#E5E4DF] bg-white" onClick={()=>void logout()}>{tx(lang,AUTH_T.signout)}</button>
-   </div>:<Link className="header-control ml-auto border border-[#E5E4DF] bg-white" to="/login" state={{returnUrl:currentUrl}}>{tx(lang,AUTH_T.signin)}</Link>}
-   <select aria-label="Language" className="header-control header-lang bg-white text-slate-900" value={lang} onChange={e=>set(()=>({lang:e.target.value as typeof lang}))}><option value="vi">VI</option><option value="en">EN</option><option value="kr">KR</option></select>
+    {effectiveRole==='passenger'&&<button style={{color:'#14171A'}} className="header-control flex gap-1 items-center border border-[#E5E4DF] bg-white text-[#14171A]" onClick={()=>setWallet(true)}><Wallet size={18} strokeWidth={1.75} style={{color:'#14171A'}}/><span className="mono">{points}</span></button>}
+    <span className="hidden lg:inline text-xs text-white/90">{getProfileDisplayName(profile)}</span>
+    <button style={{color:'#14171A'}} className="header-control border border-[#E5E4DF] bg-white text-[#14171A]" onClick={()=>void logout()}>{tx(lang,AUTH_T.signout)}</button>
+   </div>:<Link style={{color:'#14171A'}} className="header-control ml-auto border border-[#E5E4DF] bg-white text-[#14171A]" to="/login" state={{returnUrl:currentUrl}}>{tx(lang,AUTH_T.signin)}</Link>}
+   <select style={{color:'#14171A'}} aria-label="Language" className="header-control header-lang bg-white text-slate-900" value={lang} onChange={e=>{
+    const next=e.target.value as typeof lang;
+    const raw=JSON.parse(localStorage.getItem('aeropulse')??'{}');
+    localStorage.setItem('aeropulse',JSON.stringify({...raw,lang:next}));
+    set(()=>({lang:next}));
+    setTranslateCookie(next);
+    if((['zh','ja','fr','es'] as string[]).includes(next)||(['zh','ja','fr','es'] as string[]).includes(lang))window.location.reload();
+   }}><option value="vi">VI</option><option value="en">EN</option><option value="kr">KR</option><option value="zh">ZH</option><option value="ja">JA</option><option value="fr">FR</option><option value="en-au">EN-AU</option><option value="es">ES</option></select>
   </header>
   {(roleError||headerError)&&<div role="alert" className="fixed top-16 left-1/2 -translate-x-1/2 z-[2500] card !bg-red-50 !border-red-500 max-w-md text-sm">{roleError||headerError}</div>}
   <main className="max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6 flex-1">{children}</main>

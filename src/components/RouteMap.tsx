@@ -23,7 +23,7 @@ export function RouteMap({stops}:{stops:Stop[]}){
   vi:{flight:'Máy bay',car:'Ô tô',motorbike:'Xe máy',bicycle:'Xe đạp',follow:'Theo lộ trình',stop:'Dừng',transport:'Chọn phương tiện'},
   en:{flight:'Plane',car:'Car',motorbike:'Motorbike',bicycle:'Bicycle',follow:'Follow route',stop:'Stop',transport:'Choose transport'},
   kr:{flight:'항공편',car:'자동차',motorbike:'오토바이',bicycle:'자전거',follow:'경로 따라가기',stop:'정지',transport:'이동수단 선택'}
- }[lang];
+ }[lang==='vi'?'vi':lang==='kr'?'kr':'en'];
 
  useEffect(()=>{
   if(!el.current||offline)return;
@@ -58,7 +58,7 @@ export function RouteMap({stops}:{stops:Stop[]}){
 
  const selectMode=(value:'flight'|'car'|'motorbike'|'bicycle')=>{setMode(value);setFollow(false);setActive(value==='flight'?0:1)};
  const routeSegmentsFallback=routeSegments.map(seg=>[xy(seg[0]),xy(seg[1])] as [[number,number],[number,number]]);
- return <div className="card">
+ return <div id="route-map" className="card">
   <div className="flex flex-wrap items-end gap-3 mb-3">
    <fieldset className="transport-radio">
     <legend className="sr-only">{labels.transport}</legend>

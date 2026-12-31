@@ -1,6 +1,6 @@
 import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
 import type {Session} from '@supabase/supabase-js';
-import {T,tx,type Key,type Lang} from '../lib/i18n';
+import {T,tx,type Key,type AppLang} from '../lib/i18n';
 import {FLIGHTS,PRODUCTS,type Tag} from '../data/mockData';
 import {plan} from '../lib/routingEngine';
 import {assess} from '../lib/circadianEngine';
@@ -9,9 +9,10 @@ import {getProfile,type Profile,signOut} from '../services/auth';
 import type {DemoRole} from '../lib/rbac';
 import {supabase as cloudSupabase,isSupabaseConfigured} from '../lib/supabaseClient';
 import {placeCloudOrder,pingSupabase,subscribeTraffic,subscribeOrders,getPassengerOrders,getSystemConfig,resetCloudDemo} from '../services/dataService';
+import {syncLanguage} from '../lib/globalLanguage';
 
 export interface Order{id:string;items:string[];total:number;co2:number;locker:string;status:0|1|2;hour:number}
-export interface Prefs{lang:Lang;flight:number;prefs:Tag[];jam:0|1;trafficAlpha:number;spent:number}
+export interface Prefs{lang:AppLang;flight:number;prefs:Tag[];jam:0|1;trafficAlpha:number;spent:number}
 const INIT:Prefs={lang:'vi',flight:1,prefs:['culture','food','craft'],jam:0,trafficAlpha:1,spent:0};
 const KEY='aeropulse',OKEY='aeropulse_my_orders',PROFILE_KEY='aeropulse_profile';
 const loadPrefs=():Prefs=>{
@@ -20,7 +21,7 @@ const loadPrefs=():Prefs=>{
   if(!raw||typeof raw!=='object'||Array.isArray(raw))return {...INIT};
   return {
    ...INIT,
-   lang:raw.lang==='vi'||raw.lang==='en'||raw.lang==='kr'?raw.lang:INIT.lang,
+   lang:['vi','en','kr','zh','ja','fr','en-au','es'].includes(raw.lang)?raw.lang:INIT.lang,
    flight:Number.isInteger(raw.flight)&&raw.flight>=0&&raw.flight<FLIGHTS.length?raw.flight:INIT.flight,
    prefs:Array.isArray(raw.prefs)?raw.prefs.filter((x:unknown):x is Tag=>x==='culture'||x==='eco'||x==='food'||x==='craft'):INIT.prefs,
    jam:raw.jam===1?1:0,
@@ -69,6 +70,16 @@ function useStore(){
  const [isOnline,setIsOnline]=useState(typeof navigator==='undefined'?true:navigator.onLine);
  const [cloudReachable,setCloudReachable]=useState(false);
  const [roleError,setRoleError]=useState('');
+ useEffect(()=>{
+  syncLanguage(document.body,p.lang);
+  const observer=new MutationObserver(()=>{
+   observer.disconnect();
+   syncLanguage(document.body,p.lang);
+   observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true});
+  });
+  observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true});
+  return()=>observer.disconnect();
+ },[p.lang]);
  useEffect(()=>{profileRef.current=profile},[profile]);
 
  useEffect(()=>{

@@ -60,6 +60,15 @@ export function checkProduct(p:CarryOnProduct,country:Country):CheckResult{
  if(p.category==='craft'){
   reasons.push(['Hàng thủ công không phải thực phẩm/chất lỏng — đạt chuẩn hành lý xách tay, không thuộc diện kiểm dịch.','Non-food, non-liquid craft item — meets carry-on standards and is not subject to biosecurity checks.','비식품·비액체 공예품으로 기내 반입 기준을 충족하며 검역 대상이 아닙니다.']);
  }
+ if(p.category==='fresh'){
+  if(STRICT_BIOSECURITY.includes(country)){
+   bump('red');
+   reasons.push(['Trái cây tươi thuộc diện kiểm dịch sinh học nghiêm ngặt tại điểm đến này, có thể bị giữ lại hoặc tiêu huỷ.','Fresh fruit falls under strict biosecurity rules at this destination and may be confiscated.','신선 과일은 이 목적지의 엄격한 검역 규정 대상이며 압수될 수 있습니다.']);
+  }else{
+   bump('yellow');
+   reasons.push(['Nên khai báo trái cây tươi khi nhập cảnh theo quy định hải quan nước đến.','Declare fresh fruit on arrival per destination customs rules.','입국 시 목적지 세관 규정에 따라 신선 과일 신고를 권장합니다.']);
+  }
+ }
  return {badge,reasons};
 }
 
@@ -68,6 +77,7 @@ export const CATEGORY_LABEL:Record<ProductCategory,L>={
  'food-dry':['Nông sản khô','Dried agricultural product','건조 농산물'],
  'food-processed':['Thực phẩm chế biến','Processed food','가공식품'],
  'craft':['Hàng thủ công','Craft item','공예품'],
+ 'fresh':['Trái cây tươi','Fresh fruit','신선 과일'],
 };
 export const BADGE_LABEL:Record<Badge,L>={
  green:['Đạt chuẩn','Compliant','적합'],

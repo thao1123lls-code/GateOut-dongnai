@@ -51,7 +51,7 @@ const POLICY:Record<Lang,PolicyCopy>={
 
 export default function Privacy(){
  const {lang}=useApp();
- const content=POLICY[lang];
+ const content=POLICY[lang==='vi'||lang==='kr'?lang:'en'];
  return <article className="mx-auto w-full max-w-3xl space-y-6">
   <header className="space-y-3">
    <p className="section-kicker">GateOut Đồng Nai</p>

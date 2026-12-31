@@ -12,11 +12,22 @@ import {Languages,TriangleAlert,Dna,Plane} from 'lucide-react';
 const hm=(m:number)=>`+${Math.floor(m/60)}:${String(Math.round(m%60)).padStart(2,'0')}`;
 export default function Explore(){
  const {t,lang,jam,set,route:r,alpha,flight,chrono}=useApp(),[open,setOpen]=useState(false),[tip,setTip]=useState(''),[voice,setVoice]=useState(false);
+ const [searchDate,setSearchDate]=useState(new Date().toISOString().slice(0,10)),[passengers,setPassengers]=useState(1),[cabin,setCabin]=useState('Economy'),[roundtrip,setRoundtrip]=useState(true);
  const transit=FLIGHTS[flight].minutes,ids=r.stops.map(s=>s.id).join();
+ const airport=['Sân bay Long Thành (LTH)','Long Thanh Airport (LTH)','롱탄 국제공항 (LTH)'][lang==='vi'?0:lang==='kr'?2:1];
  useEffect(()=>{let live=true;suggest(lang,r.stops).then(x=>{if(live)setTip(x)});return()=>{live=false}},[lang,ids]);
  let clock=RULES.immigration,at=0;
  const color=r.spare>=60?'bg-emerald-500':r.safe?'bg-amber-400':'bg-red-500';
  return <><div className="section-head"><div><p className="section-kicker">Lộ trình thông minh</p><h1 className="page-title">Hành trình quá cảnh Đồng Nai</h1></div><p className="page-lead">Theo dõi bay, xe và từng điểm dừng trên bản đồ vệ tinh.</p></div>
+ <div className="card grid sm:grid-cols-2 lg:grid-cols-6 gap-3">
+  <label className="text-xs font-bold">Chuyến<select className="block w-full mt-1 border rounded p-2" value={flight} onChange={e=>set(()=>({flight:Number(e.target.value)}))}>{FLIGHTS.map((f,i)=><option key={f.code} value={i}>{f.code} · {f.originName[lang==='vi'?0:lang==='kr'?2:1]}</option>)}</select></label>
+  <label className="text-xs font-bold">Ngày<input className="block w-full mt-1 border rounded p-2" type="date" value={searchDate} onChange={e=>setSearchDate(e.target.value)}/></label>
+  <label className="text-xs font-bold">Hành khách<input className="block w-full mt-1 border rounded p-2" type="number" min="1" max="9" value={passengers} onChange={e=>setPassengers(Number(e.target.value))}/></label>
+  <label className="text-xs font-bold">Hạng<select className="block w-full mt-1 border rounded p-2" value={cabin} onChange={e=>setCabin(e.target.value)}><option>Economy</option><option>Premium Economy</option><option>Business</option></select></label>
+  <label className="text-xs font-bold flex gap-2 items-center"><input type="checkbox" checked={roundtrip} onChange={e=>setRoundtrip(e.target.checked)}/>Khứ hồi</label>
+  <button className="btn on" onClick={()=>document.getElementById('route-map')?.scrollIntoView({behavior:'smooth'})}>Tìm / xem vé</button>
+ </div>
+ <div className="card boarding-ticket grid sm:grid-cols-3 gap-3 items-center"><div><p className="text-xs text-slate-500">Chi tiết vé</p><b className="text-xl mono">{FLIGHTS[flight].code}</b><p className="text-xs">{FLIGHTS[flight].airline}</p></div><div className="text-center"><b className="mono">{FLIGHTS[flight].departure}</b><p className="text-xs">{FLIGHTS[flight].originName[lang==='vi'?0:lang==='kr'?2:1]} → {airport}</p></div><div className="text-right"><b className="mono">{FLIGHTS[flight].arrival}</b><p className="text-xs">{passengers} pax · {cabin} · {roundtrip?'Khứ hồi':'Một chiều'}</p><p className="font-bold text-[#0F263D] mono">{FLIGHTS[flight].price.toLocaleString('vi-VN')} ₫</p></div></div>
  <button aria-pressed={!!jam} className={`btn w-full text-lg ${jam?'!bg-red-600':''}`} onClick={()=>set(p=>({jam:p.jam?0:1}))}>{t('jam')}: {jam?`ON (+${r.road-r.travel} ${t('min')})`:'OFF'}</button>
  {!!jam&&<div role="alert" className="card !bg-[#FFF7F7] !border-[#B91C1C]"><div className="flex items-center gap-2 text-[#B91C1C] font-bold"><TriangleAlert size={18} strokeWidth={1.75}/><span className="mono">α = {alpha}</span></div>{r.replanReason.map(x=><p key={x.stop.id}>{t('cut')} <s>{tx(lang,x.stop.name)}</s>: {t('why')} {x.needed} {t('min')}, {t('cap')} <span className="mono">{x.limit}</span></p>)}</div>}
  <div className="card"><b>{t('spare')}: {r.spare} {t('min')}</b><div className="h-4 bg-slate-200 rounded-full my-2"><div className={`h-4 rounded-full transition-all duration-700 ${color}`} style={{width:`${Math.max(0,Math.min(100,r.spare/1.8))}%`}}/></div><p>{t(r.safe?'ok':'no')}</p><p className="text-sm text-slate-600">{t('visa')}</p></div>

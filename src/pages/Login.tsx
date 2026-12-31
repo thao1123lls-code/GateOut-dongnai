@@ -91,7 +91,6 @@ export default function Login(){
    </div>
    <div className="card space-y-4">
     <h2 className="text-xl font-semibold">{tab==='admin'?copy('adminAccount'):copy('userAccount')}</h2>
-    {tab==='user'&&<p className="text-center text-sm text-slate-500">{copy('emailLogin')}</p>}
     <form className="space-y-4" noValidate onSubmit={event=>void submit(event)}>
      {tab==='user'&&mode==='signup'&&<label className="block space-y-1 text-sm font-medium">
       <span>{copy('fullName')}</span>

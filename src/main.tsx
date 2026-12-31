@@ -11,6 +11,8 @@ import Admin from './pages/Admin';
 import Login from './pages/Login';
 import AuthCallback from './pages/AuthCallback';
 import Privacy from './pages/Privacy';
+import ProductDetail from './pages/ProductDetail';
+import XRay from './pages/XRay';
 import {ProtectedRoute} from './lib/rbac';
 import './index.css';
 createRoot(document.getElementById('root')!).render(
@@ -24,7 +26,9 @@ createRoot(document.getElementById('root')!).render(
      <Route path="/privacy" element={<Privacy/>}/>
      <Route path="/explore" element={<ProtectedRoute allowedRoles={['passenger','admin']}><Explore/></ProtectedRoute>}/>
      <Route path="/market" element={<ProtectedRoute allowedRoles={['passenger','admin']}><Market/></ProtectedRoute>}/>
-     <Route path="/trace/:id" element={<ProtectedRoute allowedRoles={['passenger','admin']}><Trace/></ProtectedRoute>}/>
+     <Route path="/xray" element={<ProtectedRoute allowedRoles={['passenger','admin']}><XRay/></ProtectedRoute>}/>
+     <Route path="/trace/:id" element={<Trace/>}/>
+     <Route path="/product/:id" element={<ProductDetail/>}/>
      <Route path="/merchant" element={<ProtectedRoute allowedRoles={['merchant']}><Merchant/></ProtectedRoute>}/>
      <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><Admin/></ProtectedRoute>}/>
     </Routes>

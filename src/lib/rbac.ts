@@ -1,5 +1,5 @@
 import {createElement,Fragment,type ReactNode} from 'react';
-import {useNavigate} from 'react-router-dom';
+import {Navigate,useLocation,useNavigate} from 'react-router-dom';
 import {useApp} from '../context/AppContext';
 
 export type DemoRole='passenger'|'merchant'|'admin';
@@ -33,16 +33,17 @@ export function hasPermission(role:DemoRole,permission:Permission){
 }
 
 export function ProtectedRoute({allowedRoles,children}:{allowedRoles:DemoRole[];children:ReactNode}){
- const {effectiveRole,setDemoRole}=useApp();
+ const {effectiveRole,profile,authReady}=useApp();
  const navigate=useNavigate();
+ const location=useLocation();
+ if(!authReady)return createElement('div',{className:'card mx-auto max-w-xl text-center','aria-live':'polite'},'Đang kiểm tra phiên đăng nhập…');
+ if(!profile)return createElement(Navigate,{to:'/login',replace:true,state:{returnUrl:`${location.pathname}${location.search}${location.hash}`}});
  if(allowedRoles.includes(effectiveRole))return createElement(Fragment,null,children);
- const buttons=allowedRoles.map(role=>createElement('button',{key:role,className:'btn on',onClick:()=>{
-  void setDemoRole(role).then(()=>navigate(role==='merchant'?'/merchant':role==='admin'?'/admin':'/'));
- }},role==='passenger'?'Mở vai trò Khách quá cảnh':role==='merchant'?'Chuyển sang Hộ dân / HTX':'Chuyển sang Quản trị Đô thị'));
+ const home=effectiveRole==='merchant'?'/merchant':effectiveRole==='admin'?'/admin':'/';
  return createElement('div',{className:'max-w-xl mx-auto card text-center space-y-4',role:'alert','aria-live':'assertive'},
-  createElement('div',{className:'text-5xl font-bold text-[#B52E8C]'},'403'),
+  createElement('div',{className:'text-5xl font-bold text-[#0F263D]'},'403'),
   createElement('h1',{className:'text-2xl font-bold'},'Không có quyền truy cập'),
   createElement('p',{className:'text-sm text-slate-600'},'Vai trò ',createElement('b',null,DEMO_ROLES[effectiveRole].label),' không được phép truy cập khu vực này.'),
-  createElement('div',{className:'flex flex-wrap justify-center gap-2'},...buttons)
+  createElement('button',{className:'btn on',onClick:()=>navigate(home)},'Về khu vực của bạn')
  );
 }

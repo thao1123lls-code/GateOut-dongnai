@@ -1,8 +1,8 @@
-# AeroPulse Đồng Nai
+# GateOut Đồng Nai – Nền tảng PWA đảm bảo an toàn quá cảnh theo thời gian thực, chuẩn hóa hải quan OCOP và kết nối cộng đồng đa ngôn ngữ tại Đô thị sân bay Long Thành.
 
-**Hệ sinh thái AI kết nối Hành khách Quá cảnh với Du lịch Xanh và Sinh kế Cộng đồng Đô thị Sân bay Long Thành**
+**Hệ sinh thái kết nối Hành khách Quá cảnh với Du lịch Xanh và Sinh kế Cộng đồng Đô thị Sân bay Long Thành**
 
-AeroPulse Đồng Nai là một MVP web app (định hướng PWA) giúp hành khách quá cảnh tại Cảng HKQT Long Thành tận dụng thời gian chờ để trải nghiệm du lịch sinh thái – văn hóa quanh Đồng Nai một cách **an toàn, có thể giải trình bằng công thức toán học**, đồng thời tạo đầu ra kinh tế trực tiếp cho hộ dân/HTX địa phương qua sàn đặc sản OCOP "Air-Ready".
+GateOut Đồng Nai là một MVP web app (định hướng PWA) giúp hành khách quá cảnh tại Cảng HKQT Long Thành tận dụng thời gian chờ để trải nghiệm du lịch sinh thái – văn hóa quanh Đồng Nai một cách **an toàn, có thể giải trình bằng công thức toán học**, đồng thời tạo đầu ra kinh tế trực tiếp cho hộ dân/HTX địa phương qua sàn đặc sản OCOP "Air-Ready".
 
 > ⚠️ Đây là bản demo cho thuyết trình/cuộc thi. Mọi số liệu chuyến bay, giao thông, doanh thu đều được gắn nhãn **"Dữ liệu mô phỏng (Demo)"**.
 
@@ -10,7 +10,7 @@ AeroPulse Đồng Nai là một MVP web app (định hướng PWA) giúp hành k
 
 ## 1. Vấn đề & Giải pháp
 
-Hành khách quá cảnh dài giờ tại Long Thành thường chỉ ngồi chờ trong sân bay, trong khi vùng Đồng Nai xung quanh có nhiều điểm đến văn hóa – sinh thái – làng nghề chưa được kết nối. AeroPulse giải quyết bài toán này bằng:
+Hành khách quá cảnh dài giờ tại Long Thành thường chỉ ngồi chờ trong sân bay, trong khi vùng Đồng Nai xung quanh có nhiều điểm đến văn hóa – sinh thái – làng nghề chưa được kết nối. GateOut giải quyết bài toán này bằng:
 
 - Một **Rule-based Safety Engine** tính toán minh bạch thời gian còn lại an toàn trước giờ bay, tự động đề xuất và cắt giảm lộ trình khi có rủi ro giao thông — **không phó mặc việc tính giờ cho AI sinh text**.
 - Một **sàn thương mại OCOP** cho phép khách mua đặc sản đạt chuẩn an ninh hàng không, nhận hàng qua locker thông minh trước giờ bay.
@@ -113,43 +113,26 @@ Nếu không cấu hình Supabase, app vẫn chạy đầy đủ tính năng, ch
 2. Mở `/merchant` ở tab/thiết bị khác (vd máy chiếu) — đơn hàng, KPI doanh thu và lượng CO₂ sẽ tự cập nhật kèm toast "Có đơn hàng mới!" mà **không cần tải lại trang**.
 3. Nếu đã cấu hình Supabase, bước trên hoạt động **giữa các thiết bị khác nhau**; nếu không, chỉ hoạt động giữa các tab cùng trình duyệt.
 
-## 8. Thiết lập Supabase (nếu tự dựng lại)
+## 8. Thiết lập Supabase Cloud
 
-Schema cần thiết (bảng `orders`) nằm trong migration đã áp dụng cho project demo; để dựng ở project Supabase khác, chạy SQL sau trong SQL Editor:
+Schema, chính sách RLS, trigger hồ sơ và Realtime được quản lý bằng các migration trong `supabase/migrations/`. Sau khi link đúng project, áp dụng migration bằng:
 
-```sql
-create table public.orders (
-  id text primary key,
-  items jsonb not null default '[]',
-  total integer not null default 0,
-  co2 integer not null default 0,
-  locker text not null default 'A1',
-  status smallint not null default 0,
-  hour smallint not null default 0,
-  created_at timestamptz not null default now()
-);
-alter table public.orders enable row level security;
-create policy "public read" on public.orders for select using (true);
-create policy "public insert" on public.orders for insert with check (true);
-create policy "public update" on public.orders for update using (true);
-alter publication supabase_realtime add table public.orders;
+```bash
+npx supabase db push
 ```
 
-> Chính sách RLS hiện cho phép đọc/ghi công khai, phù hợp tinh thần demo "không cần đăng nhập". Trước khi đưa ra ngoài phạm vi demo, nên bổ sung Supabase Auth hoặc ràng buộc RLS chặt hơn.
+Tạo `.env` từ `.env.example` và điền `VITE_SUPABASE_URL` cùng `VITE_SUPABASE_ANON_KEY`. Không đưa service-role key vào frontend hoặc Git.
 
-## 9. Phân quyền người dùng (Supabase Auth)
+## 9. Đăng nhập Số điện thoại / Email và RBAC
 
-Hệ thống có 3 vai trò (`public.app_role`): `passenger` (khách, mặc định), `merchant` (hộ dân/HTX), `admin` (quản trị).
+Supabase Auth quản lý phiên và JWT; quyền dữ liệu được kiểm tra lại bằng RLS. Vai trò hồ sơ là `PASSENGER`, `MERCHANT` hoặc `ADMIN`; trigger chỉ đặt mặc định `PASSENGER` và không nhận quyền `ADMIN` từ metadata phía client.
 
-- **`/market`**: vẫn đặt hàng được **không cần đăng nhập** — đúng tinh thần demo "không yêu cầu đăng nhập phức tạp".
-- **`/merchant`**: giờ **bắt buộc đăng nhập**. RLS trên bảng `orders` chỉ cho phép `select`/`update` với tài khoản có vai trò `merchant` hoặc `admin`; `insert` (đặt hàng từ `/market`) vẫn công khai.
-- **Bootstrap tài khoản đầu tiên**: tài khoản **đầu tiên đăng ký** trên project Supabase sẽ tự động được gán vai trò `admin` (trigger `handle_new_user`). Các tài khoản đăng ký sau đó mặc định là `passenger`.
-- **Cấp quyền merchant cho hộ dân/HTX**: admin chạy SQL (SQL Editor trên Supabase Dashboard):
-  ```sql
-  update public.profiles set role = 'merchant' where email = 'hop-tac-xa@example.com';
-  ```
-
-Để tạo tài khoản quản trị đầu tiên: mở `/merchant`, chọn "Đăng ký tài khoản mới", nhập email + mật khẩu bất kỳ.
+- **Hành khách:** đăng ký/đăng nhập bằng số điện thoại Việt Nam và mật khẩu. Số điện thoại được chuẩn hóa theo E.164 và chỉ đăng nhập được sau khi xác minh OTP qua SMS.
+- **Hộ dân / HTX:** có thể đăng nhập bằng Email và mật khẩu; tài khoản phải được cấp đúng vai trò và `merchant_id`.
+- **Quản trị viên:** đăng nhập bằng Email và mật khẩu tại tab riêng. Tài khoản Admin được cấp bởi quản trị viên, không thể tự đăng ký.
+- **Nhà cung cấp SMS:** cần cấu hình SMS provider trong Supabase Auth để gửi OTP; nếu chưa cấu hình, dùng Email cho đến khi dịch vụ SMS hoạt động.
+- **`/auth/callback`:** tiếp nhận xác nhận Email và giữ an toàn URL quay lại sau khi xác thực.
+- **RLS:** hành khách chỉ đọc đơn của mình; hộ dân chỉ đọc/cập nhật trạng thái đơn thuộc merchant của mình; Admin có quyền quản trị đã khai báo trong migration.
 
 ## 10. Deploy
 

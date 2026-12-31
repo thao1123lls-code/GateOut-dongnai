@@ -6,9 +6,10 @@ import {Modal} from '../components/ui';
 import {tx} from '../lib/i18n';
 import {COUNTRIES,checkProduct,CATEGORY_LABEL,BADGE_LABEL,type Country,type Badge} from '../lib/customsRules';
 import {FileText} from 'lucide-react';
+import {getProfileDisplayName} from '../services/auth';
 const BADGE_DOT:Record<Badge,string>={green:'bg-emerald-500',yellow:'bg-amber-400',red:'bg-red-500'};
 export default function Market(){
- const {t,lang,order,orders,resetNonce}=useApp();
+ const {t,lang,order,orders,resetNonce,profile}=useApp();
  const [cart,setCart]=useState<string[]>([]),[qr,setQr]=useState(''),[locker,setLocker]=useState('A1'),[msg,setMsg]=useState(false);
  const [country,setCountry]=useState<Country>('KR'),[card,setCard]=useState(false);
  useEffect(()=>{setCart([]);setQr('');setLocker('A1');setMsg(false);setCountry('KR');setCard(false)},[resetNonce]);
@@ -21,7 +22,7 @@ export default function Market(){
    const chk=checkProduct(x,country);
    return `${tx('vi',x.name)} / ${tx(cardLang===2?'kr':'en',x.name)}|${tx(lang,CATEGORY_LABEL[x.category])}|${tx(lang,BADGE_LABEL[chk.badge])}|${chk.reasons.map(r=>tx('vi',r)).join('; ')}`;
   });
-  const content=['AEROPULSE DONg NAI — CUSTOMS CARD','Dữ liệu mô phỏng — không thay thế quy định chính thức','Destination: '+tx(lang,COUNTRIES.find(c=>c.code===country)!.name),...lines].join('\n');
+  const content=['GATEOUT ĐỒNG NAI — CUSTOMS CARD','Dữ liệu mô phỏng — không thay thế quy định chính thức','Destination: '+tx(lang,COUNTRIES.find(c=>c.code===country)!.name),...lines].join('\n');
   const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download=`customs-card-${country.toLowerCase()}.txt`;a.click();URL.revokeObjectURL(url);
  };
@@ -36,7 +37,7 @@ export default function Market(){
   <div className="flex gap-2 flex-wrap">
    <button className="btn on disabled:opacity-40" disabled={!cart.length} onClick={()=>{order(cart,locker);setCart([]);setMsg(true)}}>{t('order')}</button>
    <button className="chip flex items-center gap-2 disabled:opacity-40" disabled={!cart.length} onClick={()=>setCard(true)}><FileText size={16} strokeWidth={1.75}/>{t('customsCard')}</button>
-  </div>{msg&&<p role="status">{t('done')}: {orders[0]?.id}</p>}</div>
+  </div>{msg&&<p role="status">{t('done')}: {orders[0]?.id}{profile&&getProfileDisplayName(profile)?` · ${getProfileDisplayName(profile)}`:''}</p>}</div>
  {p&&<Modal onClose={()=>setQr('')}><div className="boarding-ticket rounded-lg bg-white p-5 text-center"><p className="section-kicker !text-[#166534]">Truy xuất sản phẩm</p><h2 className="text-xl font-bold text-[#14171A]">{tx(lang,p.name)}</h2></div><div className="grid place-items-center rounded-lg border border-[#E5E4DF] bg-white p-5"><QRCodeSVG value={`${window.location.origin}/trace/${p.id}`} size={190} bgColor="#FFFFFF" fgColor="#0F263D" level="M"/></div><p className="text-center text-sm font-semibold text-[#0F263D]">Quét để mở trang truy xuất sản phẩm</p><div className="ticket-grid rounded-lg bg-[#F7F8F9] p-3 text-sm"><p><b>Hợp tác xã:</b> {p.coop}</p><p><b>Ngày đóng gói:</b> 27/12/2026</p><p className="break-all"><b>Mã:</b> <span className="mono">{hash(p.id)}</span></p></div></Modal>}
  {card&&<Modal onClose={()=>setCard(false)}><div className="customs-card-print p-4"><h2 className="font-bold">{t('customsCard')}</h2><p className="text-xs text-slate-500">Dữ liệu mô phỏng · {tx(lang,COUNTRIES.find(c=>c.code===country)!.name)}</p><div className="ticket-grid grid place-items-center py-3 my-3"><QRCodeSVG value={`CUSTOMS|${country}|${cart.join(',')}`} size={140}/></div>
   <table className="w-full text-xs"><tbody>{items.map((x,i)=>{const chk=checkProduct(x,country);return <tr key={i} className="border-b"><td className="py-1">{x.name[0]} / {x.name[cardLang]}</td><td>{CATEGORY_LABEL[x.category][0]} / {CATEGORY_LABEL[x.category][cardLang]}</td><td className={`font-bold ${chk.badge==='green'?'text-emerald-600':chk.badge==='yellow'?'text-amber-600':'text-red-600'}`}>{BADGE_LABEL[chk.badge][0]} / {BADGE_LABEL[chk.badge][cardLang]}</td></tr>})}</tbody></table>

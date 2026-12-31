@@ -1,11 +1,13 @@
 import type {ReactNode} from 'react';
-import {NavLink,useNavigate,useLocation} from 'react-router-dom';
+import {Link,NavLink,useNavigate,useLocation} from 'react-router-dom';
 import {useState} from 'react';
 import {Plane,Map,ShoppingBag,Store,Wallet,MapPin,Phone,Facebook,Globe,Zap} from 'lucide-react';
 import {useApp} from '../context/AppContext';
 import {DEMO_ROLES,ROLE_PERMISSIONS,type DemoRole} from '../lib/rbac';
+import {AUTH_T,tx} from '../lib/i18n';
+import {getProfileDisplayName,signOut} from '../services/auth';
 export const Modal=({children,onClose}:{children:ReactNode;onClose:()=>void})=>{const {t}=useApp();return <div className="fixed inset-0 z-[2000] bg-[#14171A]/35 backdrop-blur-sm grid place-items-center p-4"><div className="card w-full max-w-md space-y-3">{children}<button className="btn" onClick={onClose}>{t('close')}</button></div></div>};
-export const Logo=()=> <NavLink to="/" aria-label="AeroPulse Đồng Nai" className="flex items-center gap-2 mr-auto shrink-0">
+export const Logo=()=> <NavLink to="/" aria-label="GateOut Đồng Nai" className="flex items-center gap-2 mr-auto shrink-0">
  <svg viewBox="0 0 48 48" className="w-10 h-10 shrink-0" aria-hidden="true">
   <rect x="2" y="2" width="44" height="44" rx="10" fill="#fff" stroke="#0F263D" strokeWidth="1.5"/>
   <path d="M5 27h8l3-5 4 10 4-7 3 3h6l3-4h6" fill="none" stroke="#166534" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -18,45 +20,56 @@ export const Logo=()=> <NavLink to="/" aria-label="AeroPulse Đồng Nai" classN
   <circle cx="39" cy="8" r="2" fill="#166534"/>
  </svg>
  <span className="hidden sm:flex flex-col items-start whitespace-nowrap text-[#0F263D]">
-  <span className="text-lg font-semibold leading-[1.05] tracking-[-0.025em]">AeroPulse</span>
+  <span className="text-lg font-semibold leading-[1.05] tracking-[-0.025em]">GateOut</span>
   <span className="text-[9px] font-medium leading-tight tracking-[0.14em]">ĐỒNG NAI</span>
  </span>
 </NavLink>;
 const Footer=()=>{
- const {t}=useApp();
- const [tech,setTech]=useState(false);
+ const {t,effectiveRole,lang}=useApp();
+ const [tech,setTech]=useState(false),[matrix,setMatrix]=useState(false);
  return <footer className="mt-12 pb-20 md:pb-0 border-t border-[#E5E4DF] bg-white">
   <div className="max-w-7xl mx-auto px-5 py-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-   <div><Logo/><p className="mt-3 text-xs text-[#5B6470] leading-5">AeroPulse Đồng Nai — lộ trình quá cảnh xanh, đặc sản OCOP và truy xuất nguồn gốc.</p><div className="flex gap-2 mt-3"><a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook" className="btn !p-2"><Facebook size={16} strokeWidth={1.75}/></a><a href="https://x.com" target="_blank" rel="noreferrer" aria-label="X" className="btn !p-2"><Globe size={16} strokeWidth={1.75}/></a></div></div>
+   <div><Logo/><p className="mt-3 text-xs text-[#5B6470] leading-5">GateOut Đồng Nai — lộ trình quá cảnh xanh, đặc sản OCOP và truy xuất nguồn gốc.</p><div className="flex gap-2 mt-3"><a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook" className="btn !p-2"><Facebook size={16} strokeWidth={1.75}/></a><a href="https://x.com" target="_blank" rel="noreferrer" aria-label="X" className="btn !p-2"><Globe size={16} strokeWidth={1.75}/></a></div></div>
    <div><h3 className="text-sm font-bold mb-2">{t('market')}</h3><div className="space-y-1 text-xs text-[#5B6470]"><NavLink className="block hover:text-[#0F263D]" to="/market">Đặc sản OCOP</NavLink><NavLink className="block hover:text-[#0F263D]" to="/market">Mứt & trà bưởi</NavLink><NavLink className="block hover:text-[#0F263D]" to="/market">Gốm & thủ công</NavLink><NavLink className="block hover:text-[#0F263D]" to="/market">Hạt điều Đồng Nai</NavLink></div></div>
    <div><h3 className="text-sm font-bold mb-2">Hỗ trợ</h3><div className="space-y-1 text-xs text-[#5B6470]"><NavLink className="block hover:text-[#0F263D]" to="/explore">Hướng dẫn lộ trình</NavLink><NavLink className="block hover:text-[#0F263D]" to="/explore">Tra cứu hồ sơ</NavLink><NavLink className="block hover:text-[#0F263D]" to="/merchant">Câu hỏi thường gặp</NavLink></div></div>
    <div><h3 className="text-sm font-bold mb-2">Văn phòng quản lý</h3><div className="space-y-2 text-xs text-[#5B6470]"><p className="flex gap-2"><MapPin size={16} strokeWidth={1.75} className="shrink-0 text-[#166534]"/>34 Cách Mạng Tháng Tám, Quyết Thắng, TP. Biên Hòa, Đồng Nai.</p><p className="flex gap-2"><Phone size={16} strokeWidth={1.75} className="shrink-0 text-[#0F263D]"/>Hotline: <span className="mono">0251 3822 557</span></p></div></div>
   </div>
-  <div className="border-t border-[#E5E4DF]"><div className="max-w-7xl mx-auto px-5 py-3 flex flex-wrap gap-2 justify-between text-[11px] text-[#5B6470]"><span>© 2026 AeroPulse Đồng Nai.</span><div className="flex gap-3"><button className="underline" onClick={()=>setTech(true)}>Minh bạch Công nghệ & AI</button><a href="#privacy">Chính sách bảo mật</a><a href="#terms">Điều khoản</a></div></div></div>
+  <div className="border-t border-[#E5E4DF]"><div className="max-w-7xl mx-auto px-5 py-3 flex flex-wrap gap-2 justify-between text-[11px] text-[#5B6470]"><span>© 2026 GateOut Đồng Nai.</span><div className="flex gap-3"><button className="underline" onClick={()=>setTech(true)}>Minh bạch Công nghệ & AI</button><button className="underline" onClick={()=>setMatrix(true)}>Ma trận RBAC</button><a href="#privacy">Chính sách bảo mật</a><a href="#terms">Điều khoản</a></div></div></div>
   {tech&&<Modal onClose={()=>setTech(false)}><h2 className="text-xl font-bold">Minh bạch Công nghệ & Phạm vi AI</h2><div className="space-y-2 text-sm"><p><b>Tự lập trình:</b> routingEngine, circadianEngine, customsRules và rbac chạy hoàn toàn trên trình duyệt bằng quy tắc có thể giải thích.</p><p><b>Dữ liệu mô phỏng:</b> chuyến bay, khách quá cảnh, doanh thu, CO₂, trạng thái đơn hàng và sản phẩm OCOP dùng để minh hoạ sân khấu.</p><p><b>AI:</b> chỉ hỗ trợ gợi ý cá nhân hóa; AI không quyết định an toàn chuyến bay. Khi thiếu API hoặc mạng, hệ thống dùng fallback cục bộ.</p><p><b>Bảo mật:</b> RBAC demo điều khiển giao diện; triển khai production cần xác thực máy chủ và RLS trên cơ sở dữ liệu.</p></div></Modal>}
+  {matrix&&<Modal onClose={()=>setMatrix(false)}><h2 className="text-xl font-bold">Ma trận Phân quyền & Kiến trúc Bảo mật</h2><p className="text-sm text-slate-600">{DEMO_ROLES[effectiveRole].account}</p><div className="overflow-x-auto"><table className="w-full text-xs"><thead><tr className="border-b"><th className="text-left p-2">Vai trò</th><th className="text-left p-2">Quyền</th></tr></thead><tbody>{(['passenger','merchant','admin'] as DemoRole[]).map(role=><tr key={role} className="border-b"><td className="p-2 font-bold">{DEMO_ROLES[role].label}</td><td className="p-2">{ROLE_PERMISSIONS[role].join(', ')}</td></tr>)}</tbody></table></div><p className="text-xs text-slate-500">Quyền được kiểm tra bằng hồ sơ và chính sách RLS trên Supabase.</p></Modal>}
  </footer>;
 };
 export function Shell({children}:{children:ReactNode}){
- const {t,lang,set,points,order,reset,demoRole,effectiveRole,setDemoRole,liveSupabase,roleError}=useApp(),go=useNavigate(),home=useLocation().pathname==='/';
- const [wallet,setWallet]=useState(false),[bar,setBar]=useState(false),[matrix,setMatrix]=useState(false);
+ const {t,lang,set,points,order,reset,effectiveRole,profile,roleError}=useApp(),go=useNavigate(),location=useLocation(),home=location.pathname==='/';
+ const [wallet,setWallet]=useState(false),[bar,setBar]=useState(false),[headerError,setHeaderError]=useState('');
  const passengerNav=[['/','home',Plane],['/explore','explore',Map],['/market','market',ShoppingBag]] as const;
  const merchantNav=[['/merchant','merchant',Store]] as const;
  const adminNav=[['/admin','admin',Store]] as const;
  const nav=effectiveRole==='merchant'?merchantNav:effectiveRole==='admin'?adminNav:passengerNav;
  const demo:[string,()=>void][]=[['1. 6h',()=>{set(()=>({flight:1,jam:0,prefs:['culture','food','craft']}));go('/explore')}],['2. '+t('jam'),()=>{set(()=>({jam:1}));go('/explore')}],['3. OCOP',()=>{order(['mut','dieu'],'A1');go('/market')}],['4. Merchant',()=>{window.open('/merchant','_blank')}]];
- if(!liveSupabase||effectiveRole==='admin')demo.push([t('reset'),()=>{void reset();go('/')}]);
+ if(profile?.role==='ADMIN')demo.push([t('reset'),()=>{void reset();go('/')}]);
+ const currentUrl=`${location.pathname}${location.search}${location.hash}`;
+ const logout=async()=>{
+  try{
+   const {error}=await signOut();
+   if(error)throw error;
+   setHeaderError('');
+  }catch(error){setHeaderError(error instanceof Error?error.message:'Không thể đăng xuất.')}
+ };
  return <div className="min-h-screen flex flex-col">
   <header className={`text-[#14171A] flex flex-wrap items-center gap-2 sm:gap-3 p-3 md:px-12 ${home?'absolute inset-x-0 top-0 z-[2000] md:py-5':'sticky top-0 z-[2000] bg-white/95 backdrop-blur border-b border-[#E5E4DF]'}`}><Logo/>
-   <nav className={`nav-safe fixed bottom-0 inset-x-0 z-[1000] flex justify-around bg-white border-t border-[#E5E4DF] md:border-0 p-2 md:static md:gap-2 ${home?'md:bg-transparent':''}`}>{nav.map(([to,k,I])=><NavLink key={to} to={to} className={({isActive})=>`flex flex-col md:flex-row items-center gap-1 px-3 py-2 rounded-lg text-xs md:text-sm transition ${isActive?'text-[#0F263D] font-bold bg-[#EEF2F5]':'text-[#5B6470]'}`}><I size={18} strokeWidth={1.75}/>{t(k)}</NavLink>)}</nav>
-   <select aria-label="Demo role switcher" className="header-control min-w-[150px]! bg-white text-slate-900" value={effectiveRole} onChange={e=>{const role=e.target.value as DemoRole;void setDemoRole(role).then(()=>go(role==='merchant'?'/merchant':role==='admin'?'/admin':'/'))}}><option value="passenger">Khách quá cảnh</option><option value="merchant">Hộ dân / HTX</option><option value="admin">Quản trị Đô thị</option></select>
-   <button className="header-control border border-[#E5E4DF] bg-white" onClick={()=>setMatrix(true)} title="Ma trận phân quyền">RBAC</button>
+   {profile&&<nav className={`nav-safe fixed bottom-0 inset-x-0 z-[1000] flex justify-around bg-white border-t border-[#E5E4DF] md:border-0 p-2 md:static md:gap-2 ${home?'md:bg-transparent':''}`}>{nav.map(([to,k,I])=><NavLink key={to} to={to} className={({isActive})=>`flex flex-col md:flex-row items-center gap-1 px-3 py-2 rounded-lg text-xs md:text-sm transition ${isActive?'text-[#0F263D] font-bold bg-[#EEF2F5]':'text-[#5B6470]'}`}><I size={18} strokeWidth={1.75}/>{t(k)}</NavLink>)}</nav>}
+   {profile?<div className="ml-auto flex items-center gap-2">
+    {effectiveRole==='passenger'&&<button className="header-control flex gap-1 items-center border border-[#E5E4DF] bg-white" onClick={()=>setWallet(true)}><Wallet size={18} strokeWidth={1.75}/><span className="mono">{points}</span></button>}
+    <span className="hidden lg:inline text-xs text-slate-500">{getProfileDisplayName(profile)}</span>
+    <button className="header-control border border-[#E5E4DF] bg-white" onClick={()=>void logout()}>{tx(lang,AUTH_T.signout)}</button>
+   </div>:<Link className="header-control ml-auto border border-[#E5E4DF] bg-white" to="/login" state={{returnUrl:currentUrl}}>{tx(lang,AUTH_T.signin)}</Link>}
    <select aria-label="Language" className="header-control header-lang bg-white text-slate-900" value={lang} onChange={e=>set(()=>({lang:e.target.value as typeof lang}))}><option value="vi">VI</option><option value="en">EN</option><option value="kr">KR</option></select>
-   {effectiveRole==='passenger'&&<button className="header-control flex gap-1 items-center border border-[#E5E4DF] bg-white" onClick={()=>setWallet(true)}><Wallet size={18} strokeWidth={1.75}/><span className="mono">{points}</span></button>}</header>
-  {roleError&&<div role="alert" className="fixed top-16 left-1/2 -translate-x-1/2 z-[2500] card !bg-red-50 !border-red-500 max-w-md text-sm">{roleError}</div>}
+  </header>
+  {(roleError||headerError)&&<div role="alert" className="fixed top-16 left-1/2 -translate-x-1/2 z-[2500] card !bg-red-50 !border-red-500 max-w-md text-sm">{roleError||headerError}</div>}
   <main className="max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6 flex-1">{children}</main>
   <Footer/>
-  <div className="fixed right-2 bottom-20 md:bottom-3 z-[1000] flex flex-col items-end gap-1">{bar&&demo.map(([l,f])=><button key={l} className="btn text-sm" onClick={f}>{l}</button>)}<button className="btn !bg-[#0F263D] !border-[#0F263D] !text-white !p-3" aria-label="Lối tắt" onClick={()=>setBar(!bar)}><Zap size={18} strokeWidth={1.75}/></button></div>
-  {matrix&&<Modal onClose={()=>setMatrix(false)}><h2 className="text-xl font-bold">Ma trận Phân quyền & Kiến trúc Bảo mật</h2><p className="text-sm text-slate-600">{DEMO_ROLES[effectiveRole].account}</p><div className="overflow-x-auto"><table className="w-full text-xs"><thead><tr className="border-b"><th className="text-left p-2">Vai trò</th><th className="text-left p-2">Quyền demo</th></tr></thead><tbody>{(['passenger','merchant','admin'] as DemoRole[]).map(role=><tr key={role} className="border-b"><td className="p-2 font-bold">{DEMO_ROLES[role].label}</td><td className="p-2">{ROLE_PERMISSIONS[role].join(', ')}</td></tr>)}</tbody></table></div><p className="text-xs text-slate-500">Demo RBAC chạy client side. Production cần JWT/session, kiểm tra quyền ở server, RLS và nhật ký truy cập.</p></Modal>}
+  {profile?.role==='ADMIN'&&<div className="fixed right-2 bottom-20 md:bottom-3 z-[1000] flex flex-col items-end gap-1">{bar&&demo.map(([label,action])=><button key={label} className="btn text-sm" onClick={action}>{label}</button>)}<button className="btn !bg-[#0F263D] !border-[#0F263D] !text-white !p-3" aria-label="Lối tắt" onClick={()=>setBar(!bar)}><Zap size={18} strokeWidth={1.75}/></button></div>}
   {wallet&&<Modal onClose={()=>setWallet(false)}><h2 className="font-bold">{t('wallet')}: {points}</h2><button className="btn on disabled:opacity-40" disabled={points<100} onClick={()=>set(p=>({spent:p.spent+100}))}>{t('redeem')}</button></Modal>}
  </div>;
 }

@@ -10,6 +10,7 @@ import Trace from './pages/Trace';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
 import AuthCallback from './pages/AuthCallback';
+import Privacy from './pages/Privacy';
 import {ProtectedRoute} from './lib/rbac';
 import './index.css';
 createRoot(document.getElementById('root')!).render(
@@ -20,6 +21,7 @@ createRoot(document.getElementById('root')!).render(
      <Route path="/" element={<Home/>}/>
      <Route path="/login" element={<Login/>}/>
      <Route path="/auth/callback" element={<AuthCallback/>}/>
+     <Route path="/privacy" element={<Privacy/>}/>
      <Route path="/explore" element={<ProtectedRoute allowedRoles={['passenger','admin']}><Explore/></ProtectedRoute>}/>
      <Route path="/market" element={<ProtectedRoute allowedRoles={['passenger','admin']}><Market/></ProtectedRoute>}/>
      <Route path="/trace/:id" element={<ProtectedRoute allowedRoles={['passenger','admin']}><Trace/></ProtectedRoute>}/>

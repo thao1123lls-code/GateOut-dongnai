@@ -6,7 +6,6 @@ export interface Profile{
  id:string;
  email:string|null;
  full_name:string|null;
- phone:string|null;
  role:Role;
  merchant_id:string|null;
 }
@@ -19,50 +18,29 @@ function requireSupabase(){
 export async function getProfile(userId:string):Promise<Profile|null>{
  const client=requireSupabase();
  const {data,error}=await client.from('profiles')
-  .select('id,email,full_name,phone,role,merchant_id')
+  .select('id,email,full_name,role,merchant_id')
   .eq('id',userId)
   .maybeSingle();
  if(error)throw error;
  return data as Profile|null;
 }
 
-export function normalizeVietnamPhone(value:string):string|null{
- const phone=value.trim().replace(/[\s().-]/g,'');
- if(/^0[35789]\d{8}$/.test(phone))return `+84${phone.slice(1)}`;
- if(/^\+84[35789]\d{8}$/.test(phone))return phone;
- return null;
+export function getProfileDisplayName(profile:Pick<Profile,'full_name'|'email'>):string{
+ return profile.full_name?.trim()||profile.email||'';
 }
 
-export function getProfileDisplayName(profile:Pick<Profile,'full_name'|'phone'|'email'>):string{
- const email=profile.email?.toLowerCase();
- return profile.full_name?.trim()||profile.phone||(email?.endsWith('@phone.gateout.vn')?'':profile.email)||'';
-}
-
-export const signUp=(email:string,password:string,role:'PASSENGER'|'MERCHANT'='PASSENGER',redirectTo?:string)=>
+export const signUp=(email:string,password:string,fullName:string,redirectTo?:string)=>
  requireSupabase().auth.signUp({
-  email,
+  email:email.trim().toLowerCase(),
   password,
-  options:{data:{role},emailRedirectTo:redirectTo}
+  options:{
+   data:{full_name:fullName.trim(),name:fullName.trim(),role:'PASSENGER'},
+   emailRedirectTo:redirectTo
+  }
  });
 
 export const signIn=(email:string,password:string)=>
- requireSupabase().auth.signInWithPassword({email,password});
-
-export const signUpWithPhone=(phone:string,password:string)=>
- requireSupabase().auth.signUp({
-  phone,
-  password,
-  options:{data:{role:'PASSENGER',phone},channel:'sms'}
- });
-
-export const signInWithPhone=(phone:string,password:string)=>
- requireSupabase().auth.signInWithPassword({phone,password});
-
-export const verifyPhoneOtp=(phone:string,token:string)=>
- requireSupabase().auth.verifyOtp({phone,token,type:'sms'});
-
-export const resendPhoneOtp=(phone:string)=>
- requireSupabase().auth.resend({phone,type:'sms'});
+ requireSupabase().auth.signInWithPassword({email:email.trim().toLowerCase(),password});
 
 export const signOut=()=>requireSupabase().auth.signOut();
 

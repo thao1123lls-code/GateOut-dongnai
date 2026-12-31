@@ -55,7 +55,7 @@ Khi `α` tăng (ví dụ bật **"Giả lập kẹt xe cao tốc"**) khiến vù
 - **Icon**: lucide-react
 - **QR code**: qrcode.react
 - **Backend-as-a-service**: Supabase (Postgres + Realtime) cho đơn hàng đồng bộ thời gian thực giữa nhiều thiết bị; tự fallback về `localStorage` + `BroadcastChannel` nếu chưa cấu hình
-- **AI (tuỳ chọn)**: Google Gemini API qua `src/services/aiService.ts`, tự fallback về gợi ý cục bộ nếu chưa có key
+- **AI (tuỳ chọn)**: Gemini API qua `src/services/aiService.ts`, tự fallback về gợi ý cục bộ nếu chưa có key
 - **i18n**: VI / EN / KR, toàn bộ nhãn UI — `src/lib/i18n.ts`
 - **PWA-ready**: `public/manifest.json` + meta viewport chuẩn mobile
 
@@ -123,15 +123,15 @@ npx supabase db push
 
 Tạo `.env` từ `.env.example` và điền `VITE_SUPABASE_URL` cùng `VITE_SUPABASE_ANON_KEY`. Không đưa service-role key vào frontend hoặc Git.
 
-## 9. Đăng nhập Số điện thoại / Email và RBAC
+## 9. Email (Gmail) / Mật khẩu và RBAC
 
-Supabase Auth quản lý phiên và JWT; quyền dữ liệu được kiểm tra lại bằng RLS. Vai trò hồ sơ là `PASSENGER`, `MERCHANT` hoặc `ADMIN`; trigger chỉ đặt mặc định `PASSENGER` và không nhận quyền `ADMIN` từ metadata phía client.
+Supabase Auth quản lý phiên và JWT; quyền dữ liệu được kiểm tra lại bằng RLS. Vai trò hồ sơ là `PASSENGER`, `MERCHANT` hoặc `ADMIN`; tài khoản đăng ký mới luôn nhận vai trò `PASSENGER`, không nhận quyền quản trị từ metadata phía client.
 
-- **Hành khách:** đăng ký/đăng nhập bằng số điện thoại Việt Nam và mật khẩu. Số điện thoại được chuẩn hóa theo E.164 và chỉ đăng nhập được sau khi xác minh OTP qua SMS.
-- **Hộ dân / HTX:** có thể đăng nhập bằng Email và mật khẩu; tài khoản phải được cấp đúng vai trò và `merchant_id`.
+- **Hành khách:** đăng ký/đăng nhập bằng Email và mật khẩu. Khi đăng ký, người dùng nhập họ tên; nếu cần xác nhận, hãy kiểm tra hộp thư và thư mục thư rác.
+- **Hộ dân / HTX:** đăng nhập bằng Email và mật khẩu; tài khoản phải được cấp đúng vai trò và `merchant_id`.
 - **Quản trị viên:** đăng nhập bằng Email và mật khẩu tại tab riêng. Tài khoản Admin được cấp bởi quản trị viên, không thể tự đăng ký.
-- **Nhà cung cấp SMS:** cần cấu hình SMS provider trong Supabase Auth để gửi OTP; nếu chưa cấu hình, dùng Email cho đến khi dịch vụ SMS hoạt động.
-- **`/auth/callback`:** tiếp nhận xác nhận Email và giữ an toàn URL quay lại sau khi xác thực.
+- **`/auth/callback`:** hoàn tất xác nhận Email, tải hồ sơ phân quyền và điều hướng theo vai trò. Truy cập trực tiếp khi không có xác nhận sẽ quay về trang đăng nhập.
+- **`/privacy`:** chính sách quyền riêng tư và hướng dẫn yêu cầu xóa dữ liệu.
 - **RLS:** hành khách chỉ đọc đơn của mình; hộ dân chỉ đọc/cập nhật trạng thái đơn thuộc merchant của mình; Admin có quyền quản trị đã khai báo trong migration.
 
 ## 10. Deploy

@@ -4,6 +4,6 @@ export const supabaseAnonKey=(import.meta.env.VITE_SUPABASE_ANON_KEY as string|u
 const url=supabaseUrl;
 const key=supabaseAnonKey;
 export const supabase=url&&key?createClient(url,key,{
- auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}
+ auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'pkce'}
 }):null;
 export const hasSupabase=!!supabase;

@@ -6,17 +6,26 @@ import {hasSupabase} from '../services/supabaseClient';
 import {signIn,signUp} from '../services/auth';
 import styles from './MerchantLogin.module.css';
 
+const EMAIL_PATTERN=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function MerchantLogin({reason,onSuccess,onDone}:{reason:'signedOut'|'noRole';onSuccess:()=>void;onDone:()=>void}){
  const {lang,profile}=useApp(),at=(k:keyof typeof AUTH_T)=>tx(lang,AUTH_T[k]);
- const [email,setEmail]=useState(''),[pw,setPw]=useState(''),[mode,setMode]=useState<'in'|'up'>('in');
+ const [email,setEmail]=useState(''),[fullName,setFullName]=useState(''),[pw,setPw]=useState(''),[mode,setMode]=useState<'in'|'up'>('in');
  const [err,setErr]=useState(''),[busy,setBusy]=useState(false),[ok,setOk]=useState(false),[isIn,setIsIn]=useState(false);
  const [showPw,setShowPw]=useState(false),[caps,setCaps]=useState(false),[bad,setBad]=useState(false),[left,setLeft]=useState(3);
  const root=useRef<HTMLDivElement>(null),pwRef=useRef<HTMLInputElement>(null),backRef=useRef<HTMLButtonElement>(null);
  const submit=async(e:FormEvent)=>{
   e.preventDefault();if(busy)return;
   setBusy(true);setErr('');setBad(false);
+  const normalizedEmail=email.trim().toLowerCase();
+  if(!EMAIL_PATTERN.test(normalizedEmail)){setErr(at('emailInvalid'));setBusy(false);return}
+  if(pw.length<6){setErr(at('passwordMin'));setBusy(false);return}
+  if(mode==='up'&&!fullName.trim()){setErr(at('fullNameRequired'));setBusy(false);return}
   const started=Date.now();
-  const {error}=mode==='in'?await signIn(email,pw):await signUp(email,pw);
+  const result=mode==='in'
+   ?await signIn(normalizedEmail,pw)
+   :await signUp(normalizedEmail,pw,fullName,`${window.location.origin}/auth/callback`);
+  const {error}=result;
   const wait=Math.max(0,1100-(Date.now()-started));await new Promise(r=>setTimeout(r,wait));
   setBusy(false);
   if(error){
@@ -26,6 +35,7 @@ export function MerchantLogin({reason,onSuccess,onDone}:{reason:'signedOut'|'noR
    setBad(true);root.current?.classList.remove(styles.shake);void root.current?.offsetWidth;root.current?.classList.add(styles.shake);
    pwRef.current?.select();return;
   }
+  if(mode==='up'&&!result.data.session){setErr(at('checkEmail'));setMode('in');return}
   setOk(true);onSuccess();
   setTimeout(()=>{setIsIn(true);onDone();backRef.current?.focus({preventScroll:true})},650);
  };
@@ -37,10 +47,11 @@ export function MerchantLogin({reason,onSuccess,onDone}:{reason:'signedOut'|'noR
    <h3>{mode==='in'?at('login'):at('signup')}</h3>
    <p>{mode==='in'?at('merchantLoginHint'):at('createAccountHint')}</p>
    {reason==='noRole'&&<p className={styles.noRole}>{at('you')}: {profile?.email} ({at('role')}: {profile?.role}). {at('noAccess')}</p>}
-   <div className={styles.field}><label htmlFor="merchant-email">{at('email')}</label><div className={styles.box}><input id="merchant-email" type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" placeholder={at('email')}/></div></div>
+   {mode==='up'&&<div className={styles.field}><label htmlFor="merchant-name">{at('fullName')}</label><div className={styles.box}><input id="merchant-name" type="text" required value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name" placeholder={at('fullName')}/></div></div>}
+   <div className={styles.field}><label htmlFor="merchant-email">{at('email')}</label><div className={styles.box}><input id="merchant-email" type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" placeholder={at('emailPlaceholder')}/></div></div>
    <div className={`${styles.field} ${styles.password} ${bad?styles.bad:''}`}>
     <label htmlFor="merchant-password">{at('password')}</label><span className={`${styles.caps} ${caps?styles.on:''}`}>{at('caps')}</span>
-    <div className={styles.box}><input ref={pwRef} id="merchant-password" type={showPw?'text':'password'} value={pw} onChange={e=>{setPw(e.target.value);setBad(false);setErr('')}} onKeyUp={e=>setCaps(e.getModifierState?.('CapsLock')??false)} autoComplete={mode==='in'?'current-password':'new-password'} placeholder={at('password')} aria-invalid={bad} aria-describedby={err?'merchant-password-error':undefined}/>
+    <div className={styles.box}><input ref={pwRef} id="merchant-password" type={showPw?'text':'password'} value={pw} onChange={e=>{setPw(e.target.value);setBad(false);setErr('')}} onKeyUp={e=>setCaps(e.getModifierState?.('CapsLock')??false)} autoComplete={mode==='in'?'current-password':'new-password'} placeholder={at('password')} minLength={6} required aria-invalid={bad} aria-describedby={err?'merchant-password-error':undefined}/>
      <button className={styles.eye} type="button" aria-pressed={showPw} aria-label={showPw?at('hidePassword'):at('showPassword')} onClick={()=>setShowPw(!showPw)}><svg viewBox="0 0 24 24"><g className={styles.lid}><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></g><path className={styles.slash} d="M4 4l16 16"/></svg></button>
     </div>
     <div className={styles.error}><span id="merchant-password-error" role="alert">{err}</span></div>

@@ -45,7 +45,6 @@ const loadCachedProfile=(userId:string):Profile|null=>{
    id:userId,
    email:typeof cached.email==='string'?cached.email:null,
    full_name:typeof cached.full_name==='string'?cached.full_name:null,
-   phone:typeof cached.phone==='string'?cached.phone:null,
    role:cached.role as Profile['role'],
    merchant_id:typeof cached.merchant_id==='string'?cached.merchant_id:null,
   };

@@ -21,6 +21,20 @@ export function MerchantLogin({reason,onSuccess,onDone}:{reason:'signedOut'|'noR
   if(!EMAIL_PATTERN.test(normalizedEmail)){setErr(at('emailInvalid'));setBusy(false);return}
   if(pw.length<6){setErr(at('passwordMin'));setBusy(false);return}
   if(mode==='up'&&!fullName.trim()){setErr(at('fullNameRequired'));setBusy(false);return}
+  if(!hasSupabase){
+   const demoProfile={
+    id:`demo-merchant-${normalizedEmail}`,
+    email:normalizedEmail,
+    full_name:fullName.trim()||normalizedEmail.split('@')[0],
+    role:'MERCHANT',
+    merchant_id:`merchant-${normalizedEmail}`,
+   };
+   localStorage.setItem('aeropulse_profile',JSON.stringify(demoProfile));
+   setOk(true);
+   setTimeout(()=>{setIsIn(true);onSuccess();onDone();backRef.current?.focus({preventScroll:true})},650);
+   setBusy(false);
+   return;
+  }
   const started=Date.now();
   const result=mode==='in'
    ?await signIn(normalizedEmail,pw)
@@ -40,7 +54,6 @@ export function MerchantLogin({reason,onSuccess,onDone}:{reason:'signedOut'|'noR
   setTimeout(()=>{setIsIn(true);onDone();backRef.current?.focus({preventScroll:true})},650);
  };
  useEffect(()=>{if(!bad)return;const id=setTimeout(()=>setBad(false),500);return()=>clearTimeout(id)},[bad]);
- if(!hasSupabase)return <div className="card">Chưa cấu hình Supabase (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).</div>;
  return <div ref={root} className={`${styles.ux} ${styles.u062} ${isIn?styles.isIn:''}`}>
   <form className={`${styles.pane} ${styles.login}`} noValidate onSubmit={submit}>
    <span className={styles.logo} aria-hidden="true"/>

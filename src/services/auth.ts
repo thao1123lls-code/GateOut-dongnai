@@ -8,6 +8,11 @@ export interface Profile{
  full_name:string|null;
  role:Role;
  merchant_id:string|null;
+ phone:string|null;
+ shop_name:string|null;
+ shop_address:string|null;
+ shop_phone:string|null;
+ is_shop_open:boolean;
 }
 
 function requireSupabase(){
@@ -18,7 +23,7 @@ function requireSupabase(){
 export async function getProfile(userId:string):Promise<Profile|null>{
  const client=requireSupabase();
  const {data,error}=await client.from('profiles')
-  .select('id,email,full_name,role,merchant_id')
+  .select('id,email,full_name,role,merchant_id,phone,shop_name,shop_address,shop_phone,is_shop_open')
   .eq('id',userId)
   .maybeSingle();
  if(error)throw error;
@@ -29,12 +34,26 @@ export function getProfileDisplayName(profile:Pick<Profile,'full_name'|'email'>)
  return profile.full_name?.trim()||profile.email||'';
 }
 
-export const signUp=(email:string,password:string,fullName:string,redirectTo?:string)=>
+export interface MerchantSignupMeta{
+ requestedRole:'MERCHANT';
+ shopName:string;
+ shopAddress:string;
+ phone:string;
+}
+export const signUp=(email:string,password:string,fullName:string,redirectTo?:string,merchant?:MerchantSignupMeta)=>
  requireSupabase().auth.signUp({
   email:email.trim().toLowerCase(),
   password,
   options:{
-   data:{full_name:fullName.trim(),name:fullName.trim(),role:'PASSENGER'},
+   data:{
+    full_name:fullName.trim(),
+    name:fullName.trim(),
+    role:merchant?'MERCHANT':'PASSENGER',
+    requested_role:merchant?.requestedRole,
+    shop_name:merchant?.shopName,
+    shop_address:merchant?.shopAddress,
+    phone:merchant?.phone,
+   },
    emailRedirectTo:redirectTo
   }
  });

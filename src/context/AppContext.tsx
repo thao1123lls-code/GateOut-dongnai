@@ -41,13 +41,18 @@ const loadCachedProfile=(userId:string):Profile|null=>{
   const value:unknown=JSON.parse(localStorage.getItem(PROFILE_KEY)??'null');
   if(!value||typeof value!=='object')return null;
   const cached=value as Partial<Profile>;
-  if(cached.id!==userId||!['PASSENGER','MERCHANT','ADMIN'].includes(cached.role??''))return null;
+  if((userId&&cached.id!==userId)||!['PASSENGER','MERCHANT','ADMIN'].includes(cached.role??''))return null;
   return {
-   id:userId,
+   id:typeof cached.id==='string'?cached.id:userId,
    email:typeof cached.email==='string'?cached.email:null,
    full_name:typeof cached.full_name==='string'?cached.full_name:null,
    role:cached.role as Profile['role'],
    merchant_id:typeof cached.merchant_id==='string'?cached.merchant_id:null,
+   phone:typeof cached.phone==='string'?cached.phone:null,
+   shop_name:typeof cached.shop_name==='string'?cached.shop_name:null,
+   shop_address:typeof cached.shop_address==='string'?cached.shop_address:null,
+   shop_phone:typeof cached.shop_phone==='string'?cached.shop_phone:null,
+   is_shop_open:typeof cached.is_shop_open==='boolean'?cached.is_shop_open:true,
   };
  }catch{return null}
 };
@@ -58,11 +63,23 @@ const saveCachedProfile=(profile:Profile|null)=>{
  }catch{/* Cached profile is only an offline convenience. */}
 };
 
+ const friendlyAuthError=(error:unknown)=>{
+  const message=error instanceof Error?error.message:'';
+  const lower=message.toLowerCase();
+  if(lower.includes('auth session missing')||lower.includes('session missing')){
+   return 'Phiên đăng nhập đã hết hạn hoặc không còn hợp lệ. Vui lòng đăng nhập lại.';
+  }
+  if(lower.includes('invalid login credentials')||lower.includes('invalid credentials')){
+   return 'Email hoặc mật khẩu không đúng.';
+  }
+  return message||'Không thể xác thực tài khoản.';
+ };
+
 function useStore(){
  const [p,setP]=useState(loadPrefs);
  // myOrders contains only this browser's passenger orders for local AeroGreen totals.
  const [myOrders,setMyOrders]=useState<Order[]>(loadMyOrders);
- const [profile,setProfile]=useState<Profile|null>(null);
+ const [profile,setProfile]=useState<Profile|null>(()=>hasSupabase?null:loadCachedProfile(''));
  const profileRef=useRef<Profile|null>(null);
  const [session,setSession]=useState<Session|null>(null);
  const [authReady,setAuthReady]=useState(!hasSupabase);
@@ -103,7 +120,7 @@ function useStore(){
     }).catch(error=>{
      if(!active||request!==generation)return;
      if(!cached){profileRef.current=null;setProfile(null)}
-     setRoleError(error instanceof Error?error.message:'Không thể tải hồ sơ tài khoản.');
+     setRoleError(friendlyAuthError(error));
     }).finally(()=>{
      if(active&&request===generation)setAuthReady(true);
     });
@@ -112,10 +129,10 @@ function useStore(){
   const {data:{subscription}}=cloudSupabase.auth.onAuthStateChange((_event,nextSession)=>syncProfile(nextSession));
   void cloudSupabase.auth.getSession().then(({data,error})=>{
    if(!active)return;
-   if(error){setRoleError(error.message);setAuthReady(true);return}
+   if(error){setRoleError(friendlyAuthError(error));setAuthReady(true);return}
    syncProfile(data.session);
   }).catch(error=>{
-   if(active){setRoleError(error instanceof Error?error.message:'Không thể khôi phục phiên đăng nhập.');setAuthReady(true)}
+   if(active){setRoleError(friendlyAuthError(error));setAuthReady(true)}
   });
   return()=>{active=false;generation++;subscription.unsubscribe()};
  },[]);

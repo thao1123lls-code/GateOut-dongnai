@@ -1,7 +1,7 @@
 import {supabase,isSupabaseConfigured} from '../lib/supabaseClient';
 import {PRODUCTS} from '../data/mockData';
 
-export type CloudOrderStatus='pending'|'in_locker'|'picked_up';
+export type CloudOrderStatus='pending'|'packaging'|'in_locker'|'completed'|'cancelled'|'picked_up';
 export interface CloudOrder{
  id:string;
  order_code:string;
@@ -14,16 +14,26 @@ export interface CloudOrder{
  locker_slot:string;
  status:CloudOrderStatus;
  created_at:string;
+ customer_name?:string|null;
+ packing_type?:string|null;
+ destination_country?:string|null;
+ cancellation_reason?:string|null;
 }
 export interface CloudConfig{traffic_alpha:number;congestion_active:boolean;alert_message:string|null}
 export interface CloudProduct{
  id:string;
  merchant_id:string;
+ merchant_id_uuid:string|null;
+ merchant_slug:string|null;
  name:string;
  category:string;
+ description:string|null;
+ origin:string|null;
+ weight_kg:number|null;
  price_vnd:number;
  co2_saved_g:number;
  air_ready_approved:boolean;
+ in_stock:boolean;
  liquid_ml:number|null;
  customs_meta:unknown;
  qr_hash:string|null;
@@ -42,15 +52,24 @@ export async function placeCloudOrder(ids:string[],locker:string,flightCode:stri
  const {data:{user},error:userError}=await supabase.auth.getUser();
  if(userError)throw userError;
  if(!user)throw new Error('Bạn cần đăng nhập trước khi đặt hàng.');
+ const {data:cloudProducts,error:productError}=await supabase.from('products')
+  .select('id,merchant_id,merchant_slug,in_stock,price_vnd,co2_saved_g')
+  .in('id',[...new Set(ids)]);
+ if(productError)throw productError;
+ const available=(cloudProducts??[]).filter((row:any)=>row.in_stock!==false);
  const groups=new Map<string,string[]>();
- ids.forEach(id=>{
-  if(!PRODUCTS.some(product=>product.id===id))return;
-  const merchantId=merchantForProduct(id);
-  groups.set(merchantId,[...(groups.get(merchantId)??[]),id]);
+ available.forEach((product:any)=>{
+  const merchantId=String(product.merchant_slug||product.merchant_id||'locan');
+  groups.set(merchantId,[...(groups.get(merchantId)??[]),product.id]);
  });
  if(!groups.size)throw new Error('Không có sản phẩm hợp lệ.');
  const rows=[...groups.entries()].map(([merchantId,groupIds],index)=>{
-  const groupItems=groupIds.map(id=>PRODUCTS.find(product=>product.id===id)!);
+  const groupItems=groupIds.map(id=>{
+   const cloud=available.find((product:any)=>product.id===id);
+   if(cloud)return {price:Number(cloud.price_vnd),co2:Number(cloud.co2_saved_g)};
+   const local=PRODUCTS.find(product=>product.id===id);
+   return local?{price:local.price,co2:local.co2}:{price:0,co2:0};
+  }).filter(item=>item.price>0);
   return {
    order_code:`DN${Date.now()}${crypto.randomUUID().replace(/-/g,'').slice(0,8)}${index+1}`,
    user_id:user.id,
@@ -86,9 +105,17 @@ export async function getPassengerOrders(){
  return (data??[]) as CloudOrder[];
 }
 
-export async function updateCloudOrderStatus(id:string,status:CloudOrderStatus){
+export async function updateCloudOrderStatus(
+ id:string,
+ status:CloudOrderStatus,
+ lockerSlot?:string,
+ cancellationReason?:string
+){
  if(!supabase)throw new Error('Supabase chưa được cấu hình.');
- const {error}=await supabase.from('orders').update({status}).eq('order_code',id);
+ const update:Record<string,unknown>={status};
+ if(lockerSlot)update.locker_slot=lockerSlot;
+ if(cancellationReason!==undefined)update.cancellation_reason=cancellationReason;
+ const {error}=await supabase.from('orders').update(update).eq('order_code',id);
  if(error)throw error;
 }
 
@@ -117,6 +144,75 @@ export async function getCloudProducts(){
 export async function updateProductApproval(productId:string,approved:boolean){
  if(!supabase)throw new Error('Supabase chưa được cấu hình.');
  const {error}=await supabase.from('products').update({air_ready_approved:approved}).eq('id',productId);
+ if(error)throw error;
+}
+
+export interface ProductInput{
+ id?:string;
+ name:string;
+ category:string;
+ price_vnd:number;
+ description:string;
+ origin:string;
+ weight_kg:number|null;
+ liquid_ml:number|null;
+ air_ready_approved:boolean;
+ in_stock:boolean;
+ co2_saved_g:number;
+}
+
+export async function createMerchantProduct(input:ProductInput){
+ if(!supabase)throw new Error('Supabase chưa được cấu hình.');
+ const {data:{user},error:userError}=await supabase.auth.getUser();
+ if(userError)throw userError;if(!user)throw new Error('Bạn cần đăng nhập.');
+ const id=input.id?.trim()||`ocp-${crypto.randomUUID().replace(/-/g,'').slice(0,16)}`;
+ const row={
+  id,
+  merchant_id:'locan',
+  merchant_slug:'locan',
+  merchant_id_uuid:user.id,
+  name:input.name,
+  category:input.category,
+  price_vnd:input.price_vnd,
+  description:input.description,
+  origin:input.origin,
+  weight_kg:input.weight_kg,
+  liquid_ml:input.liquid_ml,
+  air_ready_approved:input.air_ready_approved,
+  in_stock:input.in_stock,
+  co2_saved_g:input.co2_saved_g,
+  qr_hash:`gateout-${id}`,
+ };
+ const {data,error}=await supabase.from('products').insert(row).select('*').single();
+ if(error)throw error;
+ return data as CloudProduct;
+}
+
+export async function updateMerchantProduct(id:string,input:Partial<ProductInput>){
+ if(!supabase)throw new Error('Supabase chưa được cấu hình.');
+ const update:Record<string,unknown>={...input};
+ delete update.id;
+ const {error}=await supabase.from('products').update(update).eq('id',id);
+ if(error)throw error;
+}
+
+export async function setMerchantProductStock(id:string,inStock:boolean){
+ if(!supabase)throw new Error('Supabase chưa được cấu hình.');
+ const {error}=await supabase.from('products').update({in_stock:inStock}).eq('id',id);
+ if(error)throw error;
+}
+
+export async function deleteMerchantProduct(id:string){
+ if(!supabase)throw new Error('Supabase chưa được cấu hình.');
+ const {error}=await supabase.from('products').delete().eq('id',id).eq('merchant_id_uuid',(await supabase.auth.getUser()).data.user?.id??'');
+ if(error)throw error;
+}
+
+export async function updateMerchantProfile(input:{shop_name:string;shop_address:string;shop_phone:string;is_shop_open:boolean}){
+ if(!supabase)throw new Error('Supabase chưa được cấu hình.');
+ const {data:{user},error:userError}=await supabase.auth.getUser();
+ if(userError)throw userError;if(!user)throw new Error('Bạn cần đăng nhập.');
+ const {error}=await supabase.from('profiles').update(input).eq('id',user.id);
  if(error)throw error;
 }
 

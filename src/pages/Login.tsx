@@ -147,12 +147,8 @@ export default function Login(){
     <button role="tab" aria-selected={tab==='admin'} className={`chip flex-1 ${tab==='admin'?'on':''}`} onClick={()=>chooseTab('admin')}>{copy('adminTab')}</button>
    </div>
    <div className="card space-y-4">
-<<<<<<< HEAD
-    <h2 className="text-xl font-semibold">{tab==='admin'?copy('adminAccount'):copy('userAccount')}</h2>
-=======
     <h2 className="text-xl font-semibold">{tab==='admin'?copy('adminAccount'):tab==='merchant'?copy('merchantTab'):copy('userAccount')}</h2>
     <p className="text-center text-sm text-slate-500">{tab==='merchant'&&mode==='signup'?copy('merchantSignupHint'):copy('emailLogin')}</p>
->>>>>>> e63e8ea601f9d698d1f6e0270ec3c1b7f0fb0ff6
     <form className="space-y-4" noValidate onSubmit={event=>void submit(event)}>
      {(tab==='user'||tab==='merchant')&&mode==='signup'&&<label className="block space-y-1 text-sm font-medium">
       <span>{copy('fullName')}</span>

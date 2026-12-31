@@ -49,34 +49,12 @@ export default function Market(){
  const [cart,setCart]=useState<string[]>([]),[qr,setQr]=useState(''),[locker,setLocker]=useState('A1'),[msg,setMsg]=useState(false);
  const [lockerItems,setLockerItems]=useState<string[]>([]);
  const [country,setCountry]=useState<Country>('KR'),[card,setCard]=useState(false);
-<<<<<<< HEAD
  const [params]=useSearchParams(),addParam=params.get('add');
  useEffect(()=>{setCart([]);setLockerItems([]);setQr('');setLocker('A1');setMsg(false);setCountry('KR');setCard(false)},[resetNonce]);
  useEffect(()=>{try{const raw=JSON.parse(localStorage.getItem('gateout_xray_cart')??'[]');if(Array.isArray(raw))setCart(raw.filter((x):x is string=>typeof x==='string'&&PRODUCTS.some(p=>p.id===x)));const cabin=JSON.parse(localStorage.getItem('gateout_xray_cabin')??'[]');const locker=JSON.parse(localStorage.getItem('gateout_xray_locker')??'[]');if(localStorage.getItem('gateout_xray_split')==='1'){if(Array.isArray(cabin))setCart(cabin);if(Array.isArray(locker))setLockerItems(locker);}}catch{/* Keep empty cart if shared storage is invalid. */}},[]);
  useEffect(()=>{localStorage.setItem('gateout_xray_cart',JSON.stringify(cart));if(cart.length)localStorage.removeItem('gateout_xray_split')},[cart]);
  useEffect(()=>{if(addParam&&PRODUCTS.some(x=>x.id===addParam))setCart(p=>p.includes(addParam)?p:[...p,addParam])},[addParam]);
  const p=PRODUCTS.find(x=>x.id===qr),items=cart.map(i=>PRODUCTS.find(x=>x.id===i)!);
-=======
- const [cloudProducts,setCloudProducts]=useState<CloudProduct[]>([]);
- useEffect(()=>{
-  let active=true;
-  const refresh=async()=>{try{
-   const rows=await getCloudProducts();
-   if(active)setCloudProducts(rows.filter(row=>row.in_stock!==false));
-  }catch{/* Keep local demo catalog if cloud products are unavailable. */}};
-  void refresh();
-  const unsubscribe=subscribeProducts(()=>{void refresh()});
-  return()=>{active=false;unsubscribe()};
- },[]);
- useEffect(()=>{setCart([]);setQr('');setLocker('A1');setMsg(false);setCountry('KR');setCard(false)},[resetNonce]);
- const p=PRODUCTS.find(x=>x.id===qr);
- const items=cart.flatMap(id=>{
-  const local=PRODUCTS.find(x=>x.id===id);
-  if(local)return [{id,price:local.price,co2:local.co2,name:tx(lang,local.name)}];
-  const cloud=cloudProducts.find(x=>x.id===id);
-  return cloud?[{id,price:cloud.price_vnd,co2:cloud.co2_saved_g,name:cloud.name}]:[];
- });
->>>>>>> e63e8ea601f9d698d1f6e0270ec3c1b7f0fb0ff6
  const hash=(s:string)=>'0x'+[...s.repeat(4)].map(c=>c.charCodeAt(0).toString(16)).join('').slice(0,24);
  const cardLang=lang==='kr'?2:1; // thẻ khai báo song ngữ: Việt + (Anh mặc định, hoặc Hàn nếu app đang tiếng Hàn)
  const downloadCard=()=>{
@@ -97,22 +75,10 @@ export default function Market(){
  return <><div className="section-head"><div><p className="section-kicker">{copy('kicker')}</p><h1 className="page-title">{copy('title')}</h1></div><p className="page-lead">{copy('lead')}</p></div>
  <p className="text-xs text-slate-500">{copy('simulated')}</p>
  <label className="block mb-2">{t('country')}: <select className="border rounded p-1" value={country} onChange={e=>setCountry(e.target.value as Country)}>{COUNTRIES.map(c=><option key={c.code} value={c.code}>{tx(lang,c.name)}</option>)}</select></label>
-<<<<<<< HEAD
  <div className="card !border-[#166534] bg-[#F7FBF9]"><div className="flex flex-wrap items-center gap-3 justify-between"><div><p className="section-kicker !text-[#166534]">OCOP Cabin X-Ray</p><h2 className="text-xl font-bold">{copy('xrayTitle')}</h2><p className="text-sm text-slate-600">{copy('xrayLead')}</p></div><Link className="btn on flex items-center gap-2" to="/xray"><ScanLine size={18}/>{copy('xrayButton')}</Link></div></div>
  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{PRODUCTS.map(x=>{const chk=checkProduct(x,country);return <div key={x.id} className="card overflow-hidden p-0"><div className="h-44 bg-[#F7F8F9] overflow-hidden grid place-items-center relative">{x.image?<img src={x.image} alt={tx(lang,x.name)} loading="lazy" className="w-full h-full object-cover" onError={e=>{e.currentTarget.style.display='none'}}/>:<span className="text-sm font-bold text-[#5B6470]">{copy('noImage')}</span>}<span className="absolute top-2 left-2 rounded px-2 py-1 text-[10px] font-bold bg-[#0F263D] text-white">{copy('demo')}</span><span className={`absolute top-2 right-2 w-3.5 h-3.5 rounded-full border border-white ${BADGE_DOT[chk.badge]}`} title={tx(lang,BADGE_LABEL[chk.badge])}/></div><div className="p-4 space-y-2"><b className="text-lg">{tx(lang,x.name)}</b> <p className="text-xl font-bold text-[#0F263D] mono">{x.price?`${x.price.toLocaleString('vi-VN')} ₫`:copy('contact')}</p><p className="text-sm text-emerald-700">✓ {tx(lang,x.badge)}</p><p className={`text-xs font-bold ${chk.badge==='green'?'text-emerald-700':chk.badge==='yellow'?'text-amber-700':'text-red-600'}`}>{tx(lang,CATEGORY_LABEL[x.category])} · {tx(lang,BADGE_LABEL[chk.badge])}</p><ul className="text-xs text-slate-600 space-y-1">{chk.reasons.map((reason,i)=><li key={i}>• {tx(lang,reason)}</li>)}</ul><div className="flex gap-2 flex-wrap"><button className="btn !bg-[#0F263D] !border-[#0F263D] !text-white" onClick={()=>{setCart([...cart,x.id]);setMsg(false)}}>{t('add')}</button><button className="chip" onClick={()=>setQr(x.id)}>{t('trace')}</button><Link className="chip" to={`/product/${x.id}`}>{copy('detail')}</Link></div></div></div>})}</div>
-=======
- <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{PRODUCTS.map(x=>{const chk=checkProduct(x,country);return <div key={x.id} className="card overflow-hidden p-0"><div className="h-44 bg-[#F7F8F9] overflow-hidden grid place-items-center relative">{x.image?<img src={x.image} alt={tx(lang,x.name)} loading="lazy" className="w-full h-full object-cover" onError={e=>{e.currentTarget.style.display='none'}}/>:<span className="text-sm font-bold text-[#5B6470]">Chưa có ảnh</span>}<span className={`absolute top-2 right-2 w-3.5 h-3.5 rounded-full border border-white ${BADGE_DOT[chk.badge]}`} title={tx(lang,BADGE_LABEL[chk.badge])}/></div><div className="p-4 space-y-2"><b className="text-lg">{tx(lang,x.name)}</b><p className="text-xl font-bold text-[#0F263D] mono">{x.price.toLocaleString('vi-VN')} ₫</p><p className="text-sm text-emerald-700">✓ {tx(lang,x.badge)}</p><p className={`text-xs font-bold ${chk.badge==='green'?'text-emerald-700':chk.badge==='yellow'?'text-amber-700':'text-red-600'}`}>{tx(lang,CATEGORY_LABEL[x.category])} · {tx(lang,BADGE_LABEL[chk.badge])}</p><ul className="text-xs text-slate-600 space-y-1">{chk.reasons.map((reason,i)=><li key={i}>• {tx(lang,reason)}</li>)}</ul><div className="flex gap-2"><button className="btn !bg-[#0F263D] !border-[#0F263D] !text-white" onClick={()=>{setCart([...cart,x.id]);setMsg(false)}}>{t('add')}</button><button className="chip" onClick={()=>setQr(x.id)}>{t('trace')}</button></div></div></div>})}</div>
- {cloudProducts.some(product=>!PRODUCTS.some(local=>local.id===product.id))&&<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-  {cloudProducts.filter(product=>!PRODUCTS.some(local=>local.id===product.id)).map(product=><div key={product.id} className="card space-y-2">
-   <b className="text-lg">{product.name}</b>
-   <p className="text-xs text-slate-500">{product.origin||'Sản phẩm OCOP Đồng Nai'} · {product.weight_kg?`${product.weight_kg} kg`:''}</p>
-   {product.description&&<p className="text-sm text-slate-600">{product.description}</p>}
-   <p className="text-xl font-bold text-[#0F263D] mono">{product.price_vnd.toLocaleString('vi-VN')} ₫</p>
-   <p className={`text-xs font-bold ${product.air_ready_approved?'text-emerald-700':'text-amber-700'}`}>{product.air_ready_approved?'✓ Chuẩn bay':'Đang chờ phê duyệt'}</p>
-   <button className="btn !bg-[#0F263D] !border-[#0F263D] !text-white" disabled={!product.in_stock} onClick={()=>{setCart([...cart,product.id]);setMsg(false)}}>{product.in_stock?t('add'):'Tạm hết hàng'}</button>
-  </div>)}
- </div>}
->>>>>>> e63e8ea601f9d698d1f6e0270ec3c1b7f0fb0ff6
+ <div className="card !border-[#166534] bg-[#F7FBF9]"><div className="flex flex-wrap items-center gap-3 justify-between"><div><p className="section-kicker !text-[#166534]">OCOP Cabin X-Ray</p><h2 className="text-xl font-bold">{copy('xrayTitle')}</h2><p className="text-sm text-slate-600">{copy('xrayLead')}</p></div><Link className="btn on flex items-center gap-2" to="/xray"><ScanLine size={18}/>{copy('xrayButton')}</Link></div></div>
+ <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{PRODUCTS.map(x=>{const chk=checkProduct(x,country);return <div key={x.id} className="card overflow-hidden p-0"><div className="h-44 bg-[#F7F8F9] overflow-hidden grid place-items-center relative">{x.image?<img src={x.image} alt={tx(lang,x.name)} loading="lazy" className="w-full h-full object-cover" onError={e=>{e.currentTarget.style.display='none'}}/>:<span className="text-sm font-bold text-[#5B6470]">{copy('noImage')}</span>}<span className="absolute top-2 left-2 rounded px-2 py-1 text-[10px] font-bold bg-[#0F263D] text-white">{copy('demo')}</span><span className={`absolute top-2 right-2 w-3.5 h-3.5 rounded-full border border-white ${BADGE_DOT[chk.badge]}`} title={tx(lang,BADGE_LABEL[chk.badge])}/></div><div className="p-4 space-y-2"><b className="text-lg">{tx(lang,x.name)}</b> <p className="text-xl font-bold text-[#0F263D] mono">{x.price?`${x.price.toLocaleString('vi-VN')} ₫`:copy('contact')}</p><p className="text-sm text-emerald-700">✓ {tx(lang,x.badge)}</p><p className={`text-xs font-bold ${chk.badge==='green'?'text-emerald-700':chk.badge==='yellow'?'text-amber-700':'text-red-600'}`}>{tx(lang,CATEGORY_LABEL[x.category])} · {tx(lang,BADGE_LABEL[chk.badge])}</p><ul className="text-xs text-slate-600 space-y-1">{chk.reasons.map((reason,i)=><li key={i}>• {tx(lang,reason)}</li>)}</ul><div className="flex gap-2 flex-wrap"><button className="btn !bg-[#0F263D] !border-[#0F263D] !text-white" onClick={()=>{setCart([...cart,x.id]);setMsg(false)}}>{t('add')}</button><button className="chip" onClick={()=>setQr(x.id)}>{t('trace')}</button><Link className="chip" to={`/product/${x.id}`}>{copy('detail')}</Link></div></div></div>})}</div>
  <div className="card space-y-2"><h2 className="font-bold">{t('cart')} ({cart.length})</h2>
   {items.map((x,i)=><button key={i} className="chip mr-1" onClick={()=>setCart(cart.filter((_,j)=>j!==i))}>{x.name} ✕</button>)}
   <label className="block">{t('locker')} <select className="border rounded p-1" value={locker} onChange={e=>setLocker(e.target.value)}><option value="A1">A1 (T−3h)</option><option value="B2">B2 (T−2h)</option><option value="C3">C3 (T−90′)</option></select></label>

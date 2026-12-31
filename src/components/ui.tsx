@@ -66,8 +66,8 @@ export function Shell({children}:{children:ReactNode}){
   <header className={`flex flex-wrap items-center gap-2 sm:gap-3 p-3 md:px-12 text-white ${home?'hero-header absolute inset-x-0 top-0 z-[2000] md:py-5 bg-transparent':'sticky top-0 z-[2000] bg-[#4a8bab] border-b border-[#355f86]'}`}><Logo hero/>
    {profile&&<nav className={`nav-safe fixed bottom-0 inset-x-0 z-[1000] flex justify-around bg-white border-t border-[#E5E4DF] md:border-0 p-2 md:static md:gap-2 md:bg-transparent`}>{nav.map(([to,k,I])=><NavLink key={to} to={to} className={({isActive})=>`flex flex-col md:flex-row items-center gap-1 px-3 py-2 rounded-lg text-xs md:text-sm transition ${isActive?'text-[#0F263D] font-bold bg-[#EEF2F5] md:text-white md:bg-white/15':'text-[#5B6470] md:text-white/90 md:bg-transparent'}`}><I size={18} strokeWidth={1.75}/>{t(k)}</NavLink>)}</nav>}
    {profile?<div className="ml-auto flex items-center gap-2">
-<<<<<<< HEAD
     {effectiveRole==='passenger'&&<button style={{color:'#14171A'}} className="header-control flex gap-1 items-center border border-[#E5E4DF] bg-white text-[#14171A]" onClick={()=>setWallet(true)}><Wallet size={18} strokeWidth={1.75} style={{color:'#14171A'}}/><span className="mono">{points}</span></button>}
+    {effectiveRole==='merchant'&&<Link style={{color:'#166534'}} className="header-control border border-emerald-200 bg-emerald-50 flex items-center" to="/merchant">{lang==='vi'?'Hộ dân / HTX':lang==='en'?'Merchant / Cooperative':'판매자 / 협동조합'}</Link>}
     <span className="hidden lg:inline text-xs text-white/90">{getProfileDisplayName(profile)}</span>
     <button style={{color:'#14171A'}} className="header-control border border-[#E5E4DF] bg-white text-[#14171A]" onClick={()=>void logout()}>{tx(lang,AUTH_T.signout)}</button>
    </div>:<Link style={{color:'#14171A'}} className="header-control ml-auto border border-[#E5E4DF] bg-white text-[#14171A]" to="/login" state={{returnUrl:currentUrl}}>{tx(lang,AUTH_T.signin)}</Link>}
@@ -79,14 +79,6 @@ export function Shell({children}:{children:ReactNode}){
     setTranslateCookie(next);
     if((['zh','ja','fr','es'] as string[]).includes(next)||(['zh','ja','fr','es'] as string[]).includes(lang))window.location.reload();
    }}><option value="vi">VI</option><option value="en">EN</option><option value="kr">KR</option><option value="zh">ZH</option><option value="ja">JA</option><option value="fr">FR</option><option value="en-au">EN-AU</option><option value="es">ES</option></select>
-=======
-    {effectiveRole==='passenger'&&<button className="header-control flex gap-1 items-center border border-[#E5E4DF] bg-white" onClick={()=>setWallet(true)}><Wallet size={18} strokeWidth={1.75}/><span className="mono">{points}</span></button>}
-     {effectiveRole==='merchant'&&<Link className="header-control border border-emerald-200 bg-emerald-50 !text-emerald-800 flex items-center" to="/merchant">{lang==='vi'?'Hộ dân / HTX':lang==='en'?'Merchant / Cooperative':'판매자 / 협동조합'}</Link>}
-    <span className="hidden lg:inline text-xs text-slate-500">{getProfileDisplayName(profile)}</span>
-    <button className="header-control border border-[#E5E4DF] bg-white" onClick={()=>void logout()}>{tx(lang,AUTH_T.signout)}</button>
-   </div>:<Link className="header-control ml-auto border border-[#E5E4DF] bg-white" to="/login" state={{returnUrl:currentUrl}}>{tx(lang,AUTH_T.signin)}</Link>}
-   <select aria-label="Language" className="header-control header-lang bg-white text-slate-900" value={lang} onChange={e=>set(()=>({lang:e.target.value as typeof lang}))}><option value="vi">VI</option><option value="en">EN</option><option value="kr">KR</option></select>
->>>>>>> e63e8ea601f9d698d1f6e0270ec3c1b7f0fb0ff6
   </header>
   {(roleError||headerError)&&<div role="alert" className="fixed top-16 left-1/2 -translate-x-1/2 z-[2500] card !bg-red-50 !border-red-500 max-w-md text-sm">{roleError||headerError}</div>}
   <main className="max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6 flex-1">{children}</main>

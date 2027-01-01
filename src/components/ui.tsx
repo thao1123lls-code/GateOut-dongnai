@@ -63,7 +63,7 @@ export function Shell({children}:{children:ReactNode}){
   }catch(error){setHeaderError(error instanceof Error?error.message:'Không thể đăng xuất.')}
  };
  return <div className="min-h-screen flex flex-col">
-  <header className={`flex flex-wrap items-center gap-2 sm:gap-3 p-3 md:px-12 text-white ${home?'hero-header absolute inset-x-0 top-0 z-[2000] md:py-5 bg-transparent':'sticky top-0 z-[2000] bg-[#4a8bab] border-b border-[#355f86]'}`}><Logo hero/>
+  <header className={`flex flex-wrap items-center gap-2 sm:gap-3 p-3 md:px-12 text-white ${home?'hero-header absolute inset-x-0 top-0 z-[2000] md:py-5':'sticky top-0 z-[2000] bg-[#4a8bab] border-b border-[#355f86]'}`}><Logo hero/>
    {profile&&<nav className={`nav-safe fixed bottom-0 inset-x-0 z-[1000] flex justify-around bg-white border-t border-[#E5E4DF] md:border-0 p-2 md:static md:gap-2 md:bg-transparent`}>{nav.map(([to,k,I])=><NavLink key={to} to={to} className={({isActive})=>`flex flex-col md:flex-row items-center gap-1 px-3 py-2 rounded-lg text-xs md:text-sm transition ${isActive?'text-[#0F263D] font-bold bg-[#EEF2F5] md:text-white md:bg-white/15':'text-[#5B6470] md:text-white/90 md:bg-transparent'}`}><I size={18} strokeWidth={1.75}/>{t(k)}</NavLink>)}</nav>}
    {profile?<div className="ml-auto flex items-center gap-2">
     {effectiveRole==='passenger'&&<button style={{color:'#14171A'}} className="header-control flex gap-1 items-center border border-[#E5E4DF] bg-white text-[#14171A]" onClick={()=>setWallet(true)}><Wallet size={18} strokeWidth={1.75} style={{color:'#14171A'}}/><span className="mono">{points}</span></button>}

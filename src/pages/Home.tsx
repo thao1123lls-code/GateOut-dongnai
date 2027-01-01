@@ -3,9 +3,9 @@ import {useNavigate} from 'react-router-dom';
 import {useApp} from '../context/AppContext';
 import {FLIGHTS,type Tag} from '../data/mockData';
 import {Modal} from '../components/ui';
-const HERO={vi:['Quá cảnh trọn vẹn','giữa miền xanh','Khám phá Đồng Nai trong giờ chờ bay, vẫn kịp chuyến của bạn.','Chọn chuyến bay','chuyến bay','đặc sản OCOP','sở thích','Trạm dừng xanh sân bay Long Thành'],
- en:['Make your layover','a green escape','Explore Dong Nai between flights and still make yours.','Choose a flight','flights','OCOP products','interests','Long Thanh airport green layover'],
- kr:['환승 시간을','초록 여행으로','비행 대기 시간에 동나이를 둘러보고 제시간에 탑승하세요.','항공편 선택','항공편','OCOP 특산품','관심사','롱탄 공항 친환경 환승']};
+const HERO={vi:['GATEOUT ĐỒNG NAI','RA NGOÀI SÂN BAY, AN TOÀN QUAY LẠI CỔNG BAY.','Khám phá Đồng Nai trong giờ chờ bay, vẫn kịp chuyến của bạn.','KHÁM PHÁ HÀNH TRÌNH','TÌM HIỂU DỰ ÁN','chuyến bay','đặc sản OCOP','SÂN BAY QUỐC TẾ LONG THÀNH · ĐỒNG NAI','Sở thích'],
+ en:['GATEOUT DONG NAI','STEP OUT OF THE AIRPORT, RETURN SAFELY TO YOUR GATE.','Explore Dong Nai during layover time and still make your flight.','EXPLORE THE JOURNEY','DISCOVER THE PROJECT','flights','OCOP products','LONG THANH INTERNATIONAL AIRPORT · DONG NAI','Interests'],
+ kr:['GATEOUT 동나이','공항 밖을 경험하고 안전하게 탑승구로 돌아오세요.','환승 시간에 동나이를 둘러보고 제시간에 탑승하세요.','여행 탐험하기','프로젝트 알아보기','항공편','OCOP 특산품','롱탄 국제공항 · 동나이','관심사']};
  const PLATFORM={
   vi:['Nền tảng quá cảnh xanh cho hành khách và cộng đồng Đồng Nai','GateOut kết nối chuyến bay quá cảnh với lộ trình xanh, đặc sản OCOP, kiểm tra hành lý Cabin X-Ray, truy xuất QR và sinh kế địa phương. Hành khách có thể chọn chuyến bay, xem điểm dừng, mua đặc sản, soi hành lý trước giờ bay và theo dõi nguồn gốc sản phẩm trong một trải nghiệm thống nhất.','Chuyến bay & lộ trình','Chọn chuyến bay, theo dõi thời gian an toàn và điểm dừng trên bản đồ vệ tinh.','Đặc sản & Cabin X-Ray','Mua OCOP, soi 7kg/1L/100ml, kiểm dịch đa chặng và chia ngăn Cabin/Locker.','Truy xuất & cộng đồng','QR truy xuất từng sản phẩm, hồ sơ hộ dân/HTX và hỗ trợ sinh kế địa phương.'],
   en:['A green transit platform for travelers and Dong Nai communities','GateOut connects transit flights with green itineraries, OCOP specialties, Cabin X-Ray baggage checks, QR traceability and local livelihoods. Travelers can choose flights, view stops, shop specialties, scan baggage before departure and trace product origins in one unified experience.','Flights & itineraries','Choose a flight, monitor safe timing and view stops on the satellite map.','Specialties & Cabin X-Ray','Shop OCOP, scan 7kg/1L/100ml rules, check multi-stop biosecurity and split Cabin/Locker.','Traceability & communities','QR trace for each product, merchant/cooperative profiles and local livelihood support.'],
@@ -19,11 +19,29 @@ export default function Home(){
  const x=HERO[lang==='vi'?'vi':lang==='kr'?'kr':'en'];
  const platform=PLATFORM[lang==='vi'?'vi':lang==='kr'?'kr':'en'];
  const airport=['Sân bay Long Thành (LTH)','Long Thanh Airport (LTH)','롱탄 국제공항 (LTH)'][lang==='vi'?0:lang==='kr'?2:1];
- return <><section className="hero"><div className="hero-text"><p className="kicker">{x[7]}</p><h1>{x[0]}<span>{x[1]}</span></h1><p className="lead">{x[2]}</p>
-  <button className="btn on mt-6" onClick={()=>document.getElementById('flights')?.scrollIntoView({behavior:'smooth'})}>{x[3]}</button>
-  <div className="stats">{[[FLIGHTS.length,x[4]],[6,x[5]],[4,x[6]]].map(([n,l])=><div key={l}><b>{n}</b><small>{l}</small></div>)}</div></div></section>
- <section className="card mt-8 mx-4 sm:mx-6 lg:mx-8 !bg-[#F7FBF9] !border-[#166534]">
-  <p className="section-kicker !text-[#166534]">GateOut Đồng Nai</p>
+ return <><section className="hero">
+  <div className="hero-text">
+   <div className="hero-copy">
+    <p className="kicker">{x[7]}</p>
+    <h1>{x[0]}<span>{x[1]}</span></h1>
+    <p className="lead">{x[2]}</p>
+    <div className="hero-actions">
+     <button className="hero-primary" onClick={()=>go('/explore')}>{x[3]} <span aria-hidden="true">➔</span></button>
+     <button className="hero-secondary" onClick={()=>document.getElementById('platform-overview')?.scrollIntoView({behavior:'smooth'})}>{x[4]}</button>
+    </div>
+   </div>
+   <aside className="live-card" aria-label="GateOut Live">
+    <div className="live-card-head"><span><i/>GATEOUT LIVE</span><span className="live-status">LIVE</span></div>
+    <div className="live-grid">
+     <div><span>THỜI GIAN</span><b>04:20</b></div>
+     <div><span>ĐỊA ĐIỂM</span><b>8.5 KM</b></div>
+     <div className="live-wide"><span>ĐẾN</span><b>OCOP LONG THÀNH</b></div>
+    </div>
+   </aside>
+  </div>
+ </section>
+ <section id="platform-overview" className="card mt-8 mx-4 sm:mx-6 lg:mx-8 !bg-[#F7FBF9] !border-[#166534]">
+  <p className="section-kicker !text-[#166534]">{lang==='vi'?'GIỚI THIỆU NỀN TẢNG':lang==='kr'?'플랫폼 소개':'PLATFORM OVERVIEW'}</p>
   <h2 className="text-2xl font-bold mt-1">{platform[0]}</h2>
   <p className="mt-3 text-sm text-slate-600 leading-6">{platform[1]}</p>
   <div className="grid sm:grid-cols-3 gap-3 mt-4">

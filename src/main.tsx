@@ -15,6 +15,20 @@ import ProductDetail from './pages/ProductDetail';
 import XRay from './pages/XRay';
 import {ProtectedRoute} from './lib/rbac';
 import './index.css';
+
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  void navigator.serviceWorker.getRegistrations().then(registrations=>{
+   registrations.forEach(registration=>{void registration.unregister()});
+  });
+  if('caches' in window){
+   void caches.keys().then(keys=>{
+    keys.filter(key=>key.includes('aeropulse')||key.includes('gateout')||key.includes('workbox')).forEach(key=>{void caches.delete(key)});
+   });
+  }
+ });
+}
+
 createRoot(document.getElementById('root')!).render(
  <BrowserRouter>
   <AppProvider>

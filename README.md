@@ -171,7 +171,7 @@ Các migration cập nhật role, profile Hộ dân, danh mục sản phẩm, t�
 
 ## Tài khoản demo
 
-Mật khẩu demo cần được quản trị viên thiết lập hoặc reset trong Supabase Dashboard; không lưu password hoặc secret trong mã nguồn.
+Mật khẩu dùng thử cho các tài khoản demo: `GateOut@2026`.
 
 Ví dụ tài khoản mẫu:
 

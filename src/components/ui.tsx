@@ -7,6 +7,7 @@ import {DEMO_ROLES,ROLE_PERMISSIONS,type DemoRole} from '../lib/rbac';
 import {AUTH_T,tx} from '../lib/i18n';
 import {setTranslateCookie} from '../lib/globalLanguage';
 import {getProfileDisplayName,signOut} from '../services/auth';
+import {LiveGateBackBar} from './LiveGateBackBar';
 export const Modal=({children,onClose}:{children:ReactNode;onClose:()=>void})=>{const {t}=useApp();return <div className="fixed inset-0 z-[2000] bg-[#14171A]/35 backdrop-blur-sm grid place-items-center p-4"><div className="card w-full max-w-md space-y-3">{children}<button className="btn" onClick={onClose}>{t('close')}</button></div></div>};
 export const Logo=({hero=false}:{hero?:boolean})=> <NavLink to="/" aria-label="GateOut Đồng Nai" className="flex items-center gap-2 mr-auto shrink-0">
  <svg viewBox="0 0 48 48" className="w-10 h-10 shrink-0" aria-hidden="true">
@@ -79,6 +80,7 @@ export function Shell({children}:{children:ReactNode}){
     setTranslateCookie(next);
     if((['zh','ja','fr','es'] as string[]).includes(next)||(['zh','ja','fr','es'] as string[]).includes(lang))window.location.reload();
    }}><option value="vi">VI</option><option value="en">EN</option><option value="kr">KR</option><option value="zh">ZH</option><option value="ja">JA</option><option value="fr">FR</option><option value="en-au">EN-AU</option><option value="es">ES</option></select>
+   {(location.pathname==='/explore'||location.pathname==='/market')&&<LiveGateBackBar/>}
   </header>
   {(roleError||headerError)&&<div role="alert" className="fixed top-16 left-1/2 -translate-x-1/2 z-[2500] card !bg-red-50 !border-red-500 max-w-md text-sm">{roleError||headerError}</div>}
   <main className="max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6 flex-1">{children}</main>

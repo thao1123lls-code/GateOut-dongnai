@@ -43,6 +43,26 @@ input:not([type=radio]):not([type=checkbox]){border-color:var(--line)!important}
 :where(input:not([type=radio]):not([type=checkbox]),select){border-radius:8px!important;padding:.65rem .85rem!important;background:#fff!important}
 .header-control{height:34px!important;min-width:68px!important;border-radius:8px!important;padding:5px 10px!important;font-size:.75rem!important;line-height:1!important}
 .header-lang{padding-right:22px!important}
+.live-gateback{box-sizing:border-box;flex:0 0 100%;width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;order:10;padding:10px 12px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(7,38,62,.76);box-shadow:0 5px 16px rgba(4,28,48,.16);backdrop-filter:blur(12px);color:#fff;font-size:.75rem;line-height:1.35}
+.gateback-status{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 9px;font-weight:700;letter-spacing:.06em}
+.gateback-status i{width:8px;height:8px;border-radius:50%;background:#65D6A5;box-shadow:0 0 0 3px rgba(101,214,165,.14)}
+.live-gateback-1 .gateback-status i{background:#FFD166;box-shadow:0 0 0 3px rgba(255,209,102,.16)}
+.live-gateback-2 .gateback-status i{background:#FF7777;box-shadow:0 0 0 3px rgba(255,119,119,.18)}
+.gateback-clock-label{color:#E3F2FC}
+.gateback-time{font:600 1.125rem var(--mono);letter-spacing:.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gateback-airport{color:#D3E7F5}
+.gateback-penalty{flex:0 1 auto;color:#FFE19A;font-weight:600}
+.gateback-return,.gateback-sound{min-height:34px;border:1px solid rgba(255,255,255,.55);border-radius:8px;padding:6px 10px;color:#fff;font:600 .75rem var(--sans);cursor:pointer;transition:background 220ms cubic-bezier(.22,1,.36,1),transform 220ms cubic-bezier(.22,1,.36,1)}
+.gateback-return{background:rgba(255,255,255,.14);margin-left:auto}
+.gateback-sound{background:transparent;white-space:nowrap}
+.gateback-return:hover,.gateback-sound:hover{background:rgba(255,255,255,.24)}
+.gateback-return:active,.gateback-sound:active{transform:scale(.98)}
+.gateback-return:focus-visible,.gateback-sound:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.live-gateback-1 .gateback-status{color:#FFE19A}
+.live-gateback-2{position:relative;overflow:hidden;border-color:rgba(255,119,119,.6);background:rgba(76,20,30,.88)}
+.live-gateback-2::after{content:"";position:absolute;inset:0;border:1px solid rgba(255,119,119,.75);border-radius:inherit;pointer-events:none;animation:gateback-pulse 2s cubic-bezier(.22,1,.36,1) infinite}
+.live-gateback-2 .gateback-status{color:#FFD0D0}
+@keyframes gateback-pulse{50%{opacity:.25}}
 .hero-header{background:linear-gradient(180deg,rgba(18,63,102,.78) 0%,rgba(18,63,102,.28) 76%,transparent 100%);backdrop-filter:blur(8px)}
 .hero-header .header-control{color:#14171A!important}
 .hero-header .header-control svg{color:#14171A!important}
@@ -103,7 +123,8 @@ body{overflow-x:clip}
 .leaflet-control-attribution{display:none!important}
 .leaflet-tooltip{border:1px solid var(--line)!important;border-radius:6px!important;background:#fff!important;color:var(--ink)!important}
 @media(max-width:639px){.card{border-radius:10px;padding:16px}.btn{padding:10px 16px}.transport-radio{gap:6px}.transport-radio-tile{width:62px;min-height:62px}.page-title{font-size:1.55rem}.gateout-intro{margin:16px 0 8px;padding:18px}.gateout-intro-grid{grid-template-columns:1fr}.gateout-intro-card{min-height:0}.gateout-intro-audience i{display:inline}.hero{min-height:700px}.hero-text{padding:88px 16px 32px}.hero h1{font-size:2.3rem;line-height:1.12}.lead{font-size:.875rem;max-width:none}.hero-actions{display:grid;grid-template-columns:1fr}.hero-primary,.hero-secondary{width:100%;text-align:center}}
-@media(prefers-reduced-motion:reduce){.card,.btn,.chip,.transport-radio-tile{transition-duration:.001ms!important}}
+@media(max-width:639px){.live-gateback{gap:8px;padding:9px}.gateback-clock-label{flex:1 1 100%;order:2}.gateback-time{order:3}.gateback-status{order:1}.gateback-airport{flex:1 1 100%;order:4}.gateback-penalty{flex:1 1 100%;order:5}.gateback-return{flex:1 1 auto;order:6;margin-left:0}.gateback-sound{order:7}}
+@media(prefers-reduced-motion:reduce){.card,.btn,.chip,.transport-radio-tile{transition-duration:.001ms!important}.live-gateback-2{animation:none!important}}
 @media print{
  body{background:#fff!important}
  body *{visibility:hidden!important}

@@ -22,6 +22,7 @@ Các số liệu chuyến bay, doanh thu, giao thông, đơn hàng và sản ph�
 - Chọn chuyến bay mẫu, điểm xuất phát, ngày bay, hạng ghế và số hành khách.
 - Xem lộ trình theo thời gian với bản đồ vệ tinh Leaflet.
 - Tính quỹ thời gian an toàn trước giờ khởi hành bằng Rule-based Safety Engine.
+- Theo dõi Thanh Đếm Ngược An Toàn Quá Cảnh Xuyên Suốt (Live Gate-Back Bar), tự trừ thời gian theo cảnh báo giao thông và điều hướng về Nhà ga T1.
 - Theo dõi trạng thái đồng hồ sinh học và điều chỉnh lộ trình phù hợp.
 - Soát cơ bản quy định hải quan, chất lỏng và kiểm dịch đa chặng.
 - Mua đặc sản OCOP, tạo giỏ hàng, chọn Locker nhận hàng và xuất thẻ khai báo.
@@ -215,6 +216,14 @@ Output production được tạo tại thư mục `dist`.
 7. Kiểm tra đơn trạng thái đồng bộ ở Hành khách và Admin.
 
 Không cấu hình Supabase thì luồng Realtime chỉ hoạt động trong phạm vi browser/localStorage.
+
+### Kiểm chứng Live Gate-Back Realtime trong 3 giây
+
+1. Mở `/admin` và `/explore` hoặc `/market` trong hai tab cùng origin; đăng nhập tài khoản Quản trị ở tab `/admin`.
+2. Ở `/admin`, chọn **Đông nhẹ** hoặc **Kẹt xe cao tốc**.
+3. Trong tối đa 3 giây, kiểm tra thanh Live Gate-Back ở tab Hành khách đổi trạng thái và hiện thời gian bị trừ. Với Supabase đã cấu hình, thanh nhận cập nhật từ kênh `traffic-live`; ở chế độ demo/local, hai tab đồng bộ qua `localStorage`.
+
+Bật âm thanh trên thanh Live Gate-Back nếu muốn nghe tín hiệu cảnh báo; trình duyệt chỉ phát âm sau thao tác bật của người dùng.
 
 ## Đa ngôn ngữ
 
